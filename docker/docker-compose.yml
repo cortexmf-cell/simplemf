@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  web:
+    build:
+      context: ..               # parent of docker/
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ../:/app                # mount project root for hot reload
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+      - DJANGO_ALLOWED_HOSTS=localhost 127.0.0.1 [::1]
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15
+    container_name: simplemf_db
+    restart: always
+    environment:
+      POSTGRES_USER: simplemf
+      POSTGRES_PASSWORD: simplemf
+      POSTGRES_DB: simplemf_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+
+volumes:
+  postgres_data:

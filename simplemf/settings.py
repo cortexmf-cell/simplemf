@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-3^8qaoe!_5nmznauy3o1kif6_x$*g!xjwoiutbd_^h4zxp7$#h
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['0.0.0.0']
 
 
 # Application definition
@@ -37,9 +37,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'ucc_management',
-    'order_management',
-    'systematic_txn_management',
+    'apps.ucc_management',
+    #'order_management',
+    #'systematic_txn_management',
 ]
 
 MIDDLEWARE = [
@@ -77,9 +77,13 @@ WSGI_APPLICATION = 'simplemf.wsgi.application'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "simplemf_db",   # matches POSTGRES_DB in docker-compose.yml
+        "USER": "simplemf",      # matches POSTGRES_USER
+        "PASSWORD": "simplemf",  # matches POSTGRES_PASSWORD
+        "HOST": "db",            # service name from docker-compose.yml
+        "PORT": 5432,
     }
 }
 
