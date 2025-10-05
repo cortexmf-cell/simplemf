@@ -38,8 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'apps.ucc_management',
-    #'order_management',
-    #'systematic_txn_management',
+    'apps.order_management',
 ]
 
 MIDDLEWARE = [

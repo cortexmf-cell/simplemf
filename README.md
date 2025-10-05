@@ -51,7 +51,7 @@ The project includes a `docker-compose.yml` file in the `docker/` directory that
 To build the images and start the containers, run the following command from the root directory of the project:
 
 ```bash
-docker-compose -f docker/docker-compose.yml up --build
+docker compose -f docker/docker-compose.yml up --build
 ```
 
 - `up`: This command starts the containers.
@@ -64,7 +64,7 @@ The first time you run this, Docker will download the necessary base images and 
 Once the containers are running, you need to apply the Django database migrations to set up the database schema. Open a **new terminal window** and run:
 
 ```bash
-docker-compose -f docker/docker-compose.yml exec web python manage.py migrate
+docker compose -f docker/docker-compose.yml exec web python manage.py migrate
 ```
 
 - `exec`: This command executes a command inside a running container.
@@ -75,7 +75,7 @@ docker-compose -f docker/docker-compose.yml exec web python manage.py migrate
 To access the Django admin interface, you need to create a superuser account:
 
 ```bash
-docker-compose -f docker/docker-compose.yml exec web python manage.py createsuperuser
+docker compose -f docker/docker-compose.yml exec web python manage.py createsuperuser
 ```
 
 Follow the prompts to set a username, email, and password for your admin account.
@@ -94,7 +94,7 @@ To stop the running containers, press `Ctrl+C` in the terminal where `docker-com
 To stop and remove the containers completely, you can run:
 
 ```bash
-docker-compose -f docker/docker-compose.yml down
+docker compose -f docker/docker-compose.yml down
 ```
 
 This will stop and remove the containers and the network created by `docker-compose`.
@@ -103,9 +103,9 @@ This will stop and remove the containers and the network created by `docker-comp
 
 - **Run a command in the web container**:
   ```bash
-  docker-compose -f docker/docker-compose.yml exec web <your-command>
+  docker compose -f docker/docker-compose.yml exec web <your-command>
   ```
 - **View logs**:
   ```bash
-  docker-compose -f docker/docker-compose.yml logs -f
+  docker compose -f docker/docker-compose.yml logs -f
   ```
