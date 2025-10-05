@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create UCC - Step 5: Nomination</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 2rem; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        .form-container { background-color: #ffffff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); width: 100%; max-width: 900px; }
+        h1 { color: #333; text-align: center; margin-bottom: 1.5rem; }
+        .formset-container { margin-bottom: 1.5rem; }
+        .form-instance { border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .guardian-fields { display: none; border-top: 1px dashed #ccc; margin-top: 1rem; padding-top: 1rem; grid-column: 1 / -1; }
+        .btn, .add-row-btn { display: inline-block; font-weight: 600; color: #fff; text-align: center; cursor: pointer; border: 1px solid; padding: 0.75rem 1.25rem; font-size: 1rem; border-radius: 0.25rem; text-decoration: none; }
+        .btn { background-color: #007bff; border-color: #007bff; width: 100%; margin-top: 1rem; }
+        .add-row-btn { background-color: #28a745; border-color: #28a745; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Step 5: Add Nominees</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}
+                <div style="color: #dc3545; text-align: center; margin-bottom: 1rem;">{{ formset.non_form_errors }}</div>
+            {% endif %}
+            <div id="formset-container">
+                {% for form in formset %}
+                <div class="form-instance">
+                    <div class="form-grid">
+                        <div class="form-group"><label for="{{ form.nom_first_name.id_for_label }}">{{ form.nom_first_name.label }}</label>{{ form.nom_first_name }}</div>
+                        <div class="form-group"><label for="{{ form.nom_last_name.id_for_label }}">{{ form.nom_last_name.label }}</label>{{ form.nom_last_name }}</div>
+                        <div class="form-group"><label for="{{ form.nom_dob.id_for_label }}">{{ form.nom_dob.label }}</label>{{ form.nom_dob }}</div>
+                        <div class="form-group"><label for="{{ form.nomination_percent.id_for_label }}">{{ form.nomination_percent.label }}</label>{{ form.nomination_percent }}</div>
+                        <div class="form-group full-width"><label for="{{ form.nomination_relation.id_for_label }}">{{ form.nomination_relation.label }}</label>{{ form.nomination_relation }}</div>
+                        <div class="form-group"><label for="{{ form.nom_email.id_for_label }}">{{ form.nom_email.label }}</label>{{ form.nom_email }}</div>
+                        <div class="form-group"><label for="{{ form.nom_phone.id_for_label }}">{{ form.nom_phone.label }}</label>{{ form.nom_phone }}</div>
+                        <div class="form-group full-width"><label for="{{ form.nom_address_line_1.id_for_label }}">{{ form.nom_address_line_1.label }}</label>{{ form.nom_address_line_1 }}</div>
+                        <div class="form-group"><label for="{{ form.nom_city.id_for_label }}">{{ form.nom_city.label }}</label>{{ form.nom_city }}</div>
+                        <div class="form-group"><label for="{{ form.nom_state.id_for_label }}">{{ form.nom_state.label }}</label>{{ form.nom_state }}</div>
+                        <div class="form-group"><label for="{{ form.nom_postalcode.id_for_label }}">{{ form.nom_postalcode.label }}</label>{{ form.nom_postalcode }}</div>
+                        
+                        <div class="guardian-fields">
+                            <div class="form-grid">
+                                <div class="form-group"><label for="{{ form.guard_first_name.id_for_label }}">{{ form.guard_first_name.label }}</label>{{ form.guard_first_name }}</div>
+                                <div class="form-group"><label for="{{ form.guard_last_name.id_for_label }}">{{ form.guard_last_name.label }}</label>{{ form.guard_last_name }}</div>
+                                <div class="form-group full-width"><label for="{{ form.guard_pan.id_for_label }}">{{ form.guard_pan.label }}</label>{{ form.guard_pan }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button type="button" id="add-form" class="add-row-btn">Add Another Nominee</button>
+            <button type="submit" class="btn">Next: Review</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            function handleGuardianFields(formInstance) {
+                const dobInput = formInstance.querySelector('[id$="-nom_dob"]');
+                const guardianFields = formInstance.querySelector('.guardian-fields');
+                
+                dobInput.addEventListener('change', function() {
+                    const dob = new Date(this.value);
+                    const today = new Date();
+                    let age = today.getFullYear() - dob.getFullYear();
+                    const m = today.getMonth() - dob.getMonth();
+                    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                        age--;
+                    }
+                    
+                    if (age < 18) {
+                        guardianFields.style.display = 'block';
+                    } else {
+                        guardianFields.style.display = 'none';
+                    }
+                });
+            }
+
+            document.querySelectorAll('.form-instance').forEach(handleGuardianFields);
+
+            const addFormBtn = document.getElementById('add-form');
+            const formsetContainer = document.getElementById('formset-container');
+            const totalForms = document.getElementById('id_nominee-TOTAL_FORMS');
+            const formTemplate = formsetContainer.children[0].cloneNode(true);
+
+            addFormBtn.addEventListener('click', function() {
+                const newForm = formTemplate.cloneNode(true);
+                const formRegex = /nominee-\d+-/g;
+                const newFormIndex = parseInt(totalForms.value);
+                
+                newForm.innerHTML = newForm.innerHTML.replace(formRegex, `nominee-${newFormIndex}-`);
+                formsetContainer.appendChild(newForm);
+                totalForms.value = newFormIndex + 1;
+                
+                handleGuardianFields(newForm);
+            });
+        });
+    </script>
+</body>
+</html>

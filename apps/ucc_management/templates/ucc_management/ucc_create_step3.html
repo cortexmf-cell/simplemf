@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create UCC - Step 3: Bank Accounts</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 2rem; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        .form-container { background-color: #ffffff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); width: 100%; max-width: 900px; }
+        h1 { color: #333; text-align: center; margin-bottom: 1.5rem; }
+        .formset-container { margin-bottom: 1.5rem; }
+        .form-instance { border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn, .add-row-btn { display: inline-block; font-weight: 600; color: #fff; text-align: center; cursor: pointer; border: 1px solid; padding: 0.75rem 1.25rem; font-size: 1rem; border-radius: 0.25rem; text-decoration: none; }
+        .btn { background-color: #007bff; border-color: #007bff; width: 100%; margin-top: 1rem; }
+        .add-row-btn { background-color: #28a745; border-color: #28a745; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Step 3: Bank Accounts</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ formset.management_form }}
+            <div id="formset-container">
+                {% for form in formset %}
+                <div class="form-instance">
+                    <div class="form-grid">
+                        <div class="form-group"><label for="{{ form.ifsc_code.id_for_label }}">{{ form.ifsc_code.label }}</label>{{ form.ifsc_code }}</div>
+                        <div class="form-group"><label for="{{ form.bank_name.id_for_label }}">{{ form.bank_name.label }}</label>{{ form.bank_name }}</div>
+                        <div class="form-group full-width"><label for="{{ form.bank_acc_num.id_for_label }}">{{ form.bank_acc_num.label }}</label>{{ form.bank_acc_num }}</div>
+                        <div class="form-group"><label for="{{ form.bank_acc_type.id_for_label }}">{{ form.bank_acc_type.label }}</label>{{ form.bank_acc_type }}</div>
+                        <div class="form-group"><label for="{{ form.account_owner.id_for_label }}">{{ form.account_owner.label }}</label>{{ form.account_owner }}</div>
+                        <div class="form-group full-width"><label for="{{ form.cancelled_cheque.id_for_label }}">{{ form.cancelled_cheque.label }}</label>{{ form.cancelled_cheque }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button type="button" id="add-form" class="add-row-btn">Add Another Bank Account</button>
+            <button type="submit" class="btn">Next: Add Depository Accounts</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addFormBtn = document.getElementById('add-form');
+            const formsetContainer = document.getElementById('formset-container');
+            const totalForms = document.getElementById('id_bank-TOTAL_FORMS');
+            const formTemplate = formsetContainer.children[0].cloneNode(true);
+
+            addFormBtn.addEventListener('click', function() {
+                const newForm = formTemplate.cloneNode(true);
+                const formRegex = /bank-\d+-/g;
+                const newFormIndex = parseInt(totalForms.value);
+                
+                newForm.innerHTML = newForm.innerHTML.replace(formRegex, `bank-${newFormIndex}-`);
+                formsetContainer.appendChild(newForm);
+                totalForms.value = newFormIndex + 1;
+            });
+        });
+    </script>
+</body>
+</html>

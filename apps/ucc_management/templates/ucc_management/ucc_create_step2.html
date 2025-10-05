@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create UCC - Step 2: Primary Holder</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn {
+            display: inline-block;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+            cursor: pointer;
+            background-color: #007bff;
+            border: 1px solid #007bff;
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+            border-radius: 0.25rem;
+            width: 100%;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Step 2: Primary Holder Information</h1>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group"><label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>{{ form.first_name }}</div>
+                <div class="form-group"><label for="{{ form.middle_name.id_for_label }}">{{ form.middle_name.label }}</label>{{ form.middle_name }}</div>
+                <div class="form-group"><label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>{{ form.last_name }}</div>
+                <div class="form-group"><label for="{{ form.dob.id_for_label }}">{{ form.dob.label }}</label>{{ form.dob }}</div>
+                <div class="form-group"><label for="{{ form.gender.id_for_label }}">{{ form.gender.label }}</label>{{ form.gender }}</div>
+                <div class="form-group"><label for="{{ form.pan_number.id_for_label }}">{{ form.pan_number.label }}</label>{{ form.pan_number }}</div>
+                <div class="form-group full-width"><label for="{{ form.email_address.id_for_label }}">{{ form.email_address.label }}</label>{{ form.email_address }}</div>
+                <div class="form-group full-width"><label for="{{ form.contact_number.id_for_label }}">{{ form.contact_number.label }}</label>{{ form.contact_number }}</div>
+                <div class="form-group full-width"><label for="{{ form.address_line_1.id_for_label }}">{{ form.address_line_1.label }}</label>{{ form.address_line_1 }}</div>
+                <div class="form-group full-width"><label for="{{ form.address_line_2.id_for_label }}">{{ form.address_line_2.label }}</label>{{ form.address_line_2 }}</div>
+                <div class="form-group"><label for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>{{ form.city }}</div>
+                <div class="form-group"><label for="{{ form.state.id_for_label }}">{{ form.state.label }}</label>{{ form.state }}</div>
+                <div class="form-group"><label for="{{ form.postalcode.id_for_label }}">{{ form.postalcode.label }}</label>{{ form.postalcode }}</div>
+                <div class="form-group"><label for="{{ form.occ_code.id_for_label }}">{{ form.occ_code.label }}</label>{{ form.occ_code }}</div>
+                <div class="form-group full-width"><label for="{{ form.kyc_type.id_for_label }}">{{ form.kyc_type.label }}</label>{{ form.kyc_type }}</div>
+            </div>
+            <button type="submit" class="btn">Next: Add Bank Accounts</button>
+        </form>
+    </div>
+</body>
+</html>

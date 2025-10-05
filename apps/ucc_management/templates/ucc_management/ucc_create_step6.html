@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create UCC - Step 6: Review and Submit</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 2rem; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        .review-container { background-color: #ffffff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); width: 100%; max-width: 900px; }
+        h1, h2 { color: #333; text-align: center; }
+        h2 { border-bottom: 2px solid #007bff; padding-bottom: 0.5rem; margin-top: 2rem; margin-bottom: 1rem; text-align: left; }
+        .review-section { margin-bottom: 1.5rem; }
+        .data-grid { display: grid; grid-template-columns: 200px 1fr; gap: 0.5rem 1rem; }
+        .data-grid dt { font-weight: 600; color: #555; }
+        .data-grid dd { margin: 0; }
+        .btn { display: inline-block; font-weight: 600; color: #fff; text-align: center; cursor: pointer; background-color: #28a745; border: 1px solid #28a745; padding: 0.75rem 1.25rem; font-size: 1.2rem; border-radius: 0.25rem; width: 100%; margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <div class="review-container">
+        <h1>Step 6: Review and Submit</h1>
+        <p style="text-align: center; color: #666;">Please review all the information carefully before submitting.</p>
+
+        <div class="review-section">
+            <h2>Basic Account Details</h2>
+            <dl class="data-grid">
+                <dt>Holding Nature:</dt><dd>{{ ucc.get_holding_nature_display }}</dd>
+                <dt>Tax Status:</dt><dd>{{ ucc.get_tax_status_display }}</dd>
+                <dt>Payment Mode:</dt><dd>{{ ucc.get_rdmp_idcw_pay_mode_display }}</dd>
+                <dt>Communication Mode:</dt><dd>{{ ucc.get_comm_mode_display }}</dd>
+                <dt>Nomination Opted:</dt><dd>{% if ucc.is_nomination_opted %}Yes{% else %}No{% endif %}</dd>
+            </dl>
+        </div>
+
+        {% if primary_holder %}
+        <div class="review-section">
+            <h2>Primary Holder Information</h2>
+            <dl class="data-grid">
+                <dt>Full Name:</dt><dd>{{ primary_holder.person.full_name }}</dd>
+                <dt>Date of Birth:</dt><dd>{{ primary_holder.person.dob|date:"d M Y" }}</dd>
+                <dt>Gender:</dt><dd>{{ primary_holder.person.get_gender_display }}</dd>
+                <dt>Email:</dt><dd>{{ primary_holder.contact.email_address }}</dd>
+                <dt>Phone:</dt><dd>{{ primary_holder.contact.contact_number }}</dd>
+                <dt>Occupation:</dt><dd>{{ primary_holder.get_occ_code_display }}</dd>
+                <dt>KYC Type:</dt><dd>{{ primary_holder.get_kyc_type_display }}</dd>
+                {% for address_link in ucc.addresses.all %}
+                    {% if address_link.address_type == 'COMM' %}
+                    <dt>Address:</dt><dd>{{ address_link.address.address_line_1 }}, {{ address_link.address.city }}, {{ address_link.address.state }} - {{ address_link.address.postalcode }}</dd>
+                    {% endif %}
+                {% endfor %}
+            </dl>
+        </div>
+        {% endif %}
+
+        <div class="review-section">
+            <h2>Bank Accounts</h2>
+            {% for bank in ucc.bank_accounts.all %}
+                <dl class="data-grid" style="border-top: 1px solid #eee; padding-top: 1rem; margin-top: 1rem;">
+                    <dt>Account Number:</dt><dd>{{ bank.bank_acc_num }}</dd>
+                    <dt>IFSC:</dt><dd>{{ bank.ifsc_code }}</dd>
+                    <dt>Bank Name:</dt><dd>{{ bank.bank_name }}</dd>
+                    <dt>Account Type:</dt><dd>{{ bank.get_bank_acc_type_display }}</dd>
+                </dl>
+            {% empty %}
+                <p>No bank accounts added.</p>
+            {% endfor %}
+        </div>
+
+        <div class="review-section">
+            <h2>Depository (Demat) Accounts</h2>
+            {% for demat in ucc.depositories.all %}
+                <dl class="data-grid" style="border-top: 1px solid #eee; padding-top: 1rem; margin-top: 1rem;">
+                    <dt>Depository:</dt><dd>{{ demat.get_depository_code_display }}</dd>
+                    <dt>DP ID:</dt><dd>{{ demat.dp_id }}</dd>
+                    <dt>Client ID:</dt><dd>{{ demat.client_id }}</dd>
+                    <dt>Default:</dt><dd>{% if demat.is_default %}Yes{% else %}No{% endif %}</dd>
+                </dl>
+            {% empty %}
+                <p>No depository accounts added.</p>
+            {% endfor %}
+        </div>
+
+        {% if ucc.is_nomination_opted and primary_holder %}
+        <div class="review-section">
+            <h2>Nominees</h2>
+            {% for nominee in primary_holder.nominations.all %}
+                <dl class="data-grid" style="border-top: 1px solid #eee; padding-top: 1rem; margin-top: 1rem;">
+                    <dt>Nominee Name:</dt><dd>{{ nominee.person.full_name }}</dd>
+                    <dt>Relationship:</dt><dd>{{ nominee.get_nomination_relation_display }}</dd>
+                    <dt>Percentage:</dt><dd>{{ nominee.nomination_percent }}%</dd>
+                    {% if nominee.is_minor and nominee.guardian %}
+                    <dt>Guardian Name:</dt><dd>{{ nominee.guardian.person.full_name }}</dd>
+                    {% endif %}
+                </dl>
+            {% empty %}
+                <p>No nominees added.</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn">Confirm and Submit UCC</button>
+        </form>
+    </div>
+</body>
+</html>
