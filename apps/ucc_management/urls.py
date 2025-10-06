@@ -13,5 +13,6 @@ urlpatterns = [
     path('create/step6/', views.ucc_create_step6, name='ucc_create_step6'),
     path('success/', views.ucc_creation_success, name='ucc_creation_success'),
     path('validate/', views.validate_form_field, name='validate_form_field'),
+    path('ucc/start-new/', views.ucc_start_new, name='ucc_start_new'),
 ]
 

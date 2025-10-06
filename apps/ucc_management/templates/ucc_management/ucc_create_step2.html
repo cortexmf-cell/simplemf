@@ -70,10 +70,22 @@
     </style>
 </head>
 <body>
-    <div class="form-container">
+    <div class="form-container" style="position: relative;">
+        <a href="{% url 'ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" style="position: absolute; top: 1rem; right: 1rem; font-size: 0.95rem; background: #dc3545; color: #fff; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; z-index: 10;">Reset Data</a>
         <h1>Step 2: Primary Holder Information</h1>
         <form method="post">
             {% csrf_token %}
+            {% if form.errors %}
+                <ul class="error-list" style="list-style: none; padding: 1rem; margin-bottom: 1rem; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 4px;">
+                    {% for field, errors in form.errors.items %}
+                        {% if field in form.fields %}
+                            {% for error in errors %}
+                                <li>{{ field|title }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
             <div class="form-grid">
                 <div class="form-group"><label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>{{ form.first_name }}</div>
                 <div class="form-group"><label for="{{ form.middle_name.id_for_label }}">{{ form.middle_name.label }}</label>{{ form.middle_name }}</div>
@@ -91,7 +103,10 @@
                 <div class="form-group"><label for="{{ form.occ_code.id_for_label }}">{{ form.occ_code.label }}</label>{{ form.occ_code }}</div>
                 <div class="form-group full-width"><label for="{{ form.kyc_type.id_for_label }}">{{ form.kyc_type.label }}</label>{{ form.kyc_type }}</div>
             </div>
-            <button type="submit" class="btn">Next: Add Bank Accounts</button>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <a href="{% url 'ucc_create_step1' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn" style="background-color: #6c757d; border-color: #6c757d; width: 50%;">Back</a>
+                <button type="submit" class="btn" style="width: 50%;">Next: Add Bank Accounts</button>
+            </div>
         </form>
     </div>
 </body>

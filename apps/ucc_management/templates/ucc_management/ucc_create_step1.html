@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create UCC - Step 1: Account Details</title>
     <style>
+        .reset-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #dc3545;
+            color: #fff;
+            border: 1px solid #dc3545;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            font-size: 0.95rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+            z-index: 10;
+        }
+        .reset-btn:hover {
+            background: #a71d2a;
+            color: #fff;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background-color: #f4f7f6;
@@ -59,21 +78,23 @@
             color: #fff;
             text-align: center;
             cursor: pointer;
-            background-color: #007bff;
-            border: 1px solid #007bff;
+            background-color: #28a745;
+            border: 1px solid #28a745;
             padding: 0.75rem 1.25rem;
             font-size: 1rem;
             border-radius: 0.25rem;
             width: 100%;
             margin-top: 1rem;
+            transition: background 0.2s;
         }
         .btn:hover {
-            background-color: #0056b3;
+            background-color: #218838;
         }
     </style>
 </head>
 <body>
     <div class="form-container">
+        <a href="{% url 'ucc_start_new' %}" class="reset-btn">Reset Data</a>
         <h1>Step 1: Basic Account Details</h1>
 
         {% if form.non_field_errors %}
@@ -99,8 +120,16 @@
             {% for field in form %}
                 {% if field.name == 'nomination_auth_mode' %}
                     <div class="form-group" id="nomination_auth_mode_group" style="display: none;">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
+                        <label>{{ field.label }}</label>
+                        <div>
+                            {% for radio in field %}
+                                {% if radio.choice_label != '---------' %}
+                                    <label style="margin-right: 1.5em;">
+                                        {{ radio.tag }} {{ radio.choice_label }}
+                                    </label>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
                     </div>
                 {% else %}
                     <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}form-group-checkbox{% endif %}">
