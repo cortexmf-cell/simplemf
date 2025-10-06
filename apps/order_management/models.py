@@ -643,6 +643,3 @@ class SpecialProduct(models.Model):
             raise ValidationError("Target amount is required when target scheme is provided")
 
 
-from django.db import models
-
-# Create your models here.

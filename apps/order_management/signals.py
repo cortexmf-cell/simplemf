@@ -8,6 +8,7 @@ from .models import (
     Order, OrderNomination, OrderHistory, AllotmentDetails,
     RedemptionDetails, RefundDetails, OrderLifecycleStatus
 )
+from apps.ucc_management.models import Member, UCC
 import logging
 
 logger = logging.getLogger(__name__)
@@ -351,3 +352,56 @@ def trigger_status_change_signal(order, old_status, new_status):
         old_status=old_status,
         new_status=new_status
     )
+
+
+@receiver(pre_save, sender=Order)
+def validate_order_ucc(sender, instance, **kwargs):
+    """
+    Validate UCC details before saving an order
+    """
+    if not instance.member:
+        raise ValidationError("Member is required for order creation")
+
+    try:
+        # Check if there's a valid UCC for the member
+        ucc = UCC.objects.filter(
+            member=instance.member,
+            is_active=True
+        ).first()
+        
+        if not ucc:
+            raise ValidationError("No active UCC found for this member")
+
+        # Validate depository account if order is in demat mode
+        if instance.phys_or_demat == 'DEMAT' and not ucc.depositories.filter(
+            id=instance.depository_acct_id,
+            is_active=True
+        ).exists():
+            raise ValidationError("Invalid or inactive depository account")
+
+        # Validate bank account
+        if not ucc.bank_accounts.filter(
+            id=instance.bank_acct_id,
+            is_active=True
+        ).exists():
+            raise ValidationError("Invalid or inactive bank account")
+
+    except UCC.DoesNotExist:
+        raise ValidationError("UCC not found for this member")
+
+
+@receiver(post_save, sender=Order)
+def update_ucc_order_status(sender, instance, created, **kwargs):
+    """
+    Update UCC status based on order status
+    """
+    if created:
+        try:
+            ucc = UCC.objects.get(member=instance.member, is_active=True)
+            
+            # Update UCC last order date
+            ucc.last_order_date = instance.created_at
+            ucc.save(update_fields=['last_order_date'])
+
+        except UCC.DoesNotExist:
+            pass
