@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'apps.ucc_management',
     'apps.order_management',
+    'apps.landing',
 ]
 
 MIDDLEWARE = [

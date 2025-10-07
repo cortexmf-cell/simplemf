@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+      <h2>Welcome to SimpleMF</h2>
+      <p class="lead">Choose an action to get started:</p>
+      <div class="d-grid gap-3 mt-4">
+        <a href="{% url 'ucc_create_step1' %}" class="btn btn-primary btn-lg">Create UCC</a>
+        <a href="{% url 'order_place' %}" class="btn btn-success btn-lg">Place Order</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

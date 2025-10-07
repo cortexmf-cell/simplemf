@@ -529,7 +529,12 @@ def ucc_create_step6(request):
 
 
 def ucc_creation_success(request):
-    return render(request, 'ucc_management/ucc_creation_success.html')
+    from django.urls import reverse
+    from django.shortcuts import redirect
+
+    def ucc_creation_success(request):
+        # Optionally show a message, then redirect to landing
+        return redirect('landing_page')
 
 def validate_form_field(request):
     if request.method == 'POST':
