@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  body {
+    background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+    min-height: 100vh;
+  }
+  .register-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    max-width: 420px;
+    margin: 3rem auto 0 auto;
+    padding: 2.5rem 2rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .register-card:hover {
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.22);
+  }
+  .register-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .register-logo img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  h2 {
+    color: #2d3a4b;
+    text-align: center;
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .btn {
+    width: 100%;
+    margin-top: 1rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 0.7rem;
+    border-radius: 6px;
+  }
+  .error-list {
+    color: #dc3545;
+    margin-bottom: 1rem;
+    padding-left: 1.2em;
+  }
+  .form-label {
+    font-weight: 500;
+    color: #495057;
+  }
+  .form-control {
+    border-radius: 6px;
+    padding: 0.7rem;
+    font-size: 1rem;
+  }
+  .register-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    color: #6c757d;
+  }
+  .register-footer a {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .register-footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+<div class="register-card">
+  <a href="/" style="position:absolute;left:1.5rem;top:1.5rem;z-index:2;" title="Home">
+    <img src="https://cdn-icons-png.flaticon.com/512/25/25694.png" alt="Home" style="width:32px;height:32px;">
+  </a>
+  <div class="register-logo">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Register">
+  </div>
+  <h2>Create Account</h2>
+  {% if form.non_field_errors %}
+    <ul class="error-list">
+      {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if form.errors %}
+    <ul class="error-list">
+      {% for field, errors in form.errors.items %}
+        {% for error in errors %}
+          <li>{{ field|title }}: {{ error }}</li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <form method="post" autocomplete="on">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label for="id_email" class="form-label">Email</label>
+      <input type="email" name="email" maxlength="254" required class="form-control" id="id_email" placeholder="Enter your email">
+    </div>
+    <div class="mb-3">
+      <label for="id_mobile" class="form-label">Mobile</label>
+      <input type="text" name="mobile" maxlength="15" required class="form-control" id="id_mobile" placeholder="Enter your mobile number">
+    </div>
+    <div class="mb-3">
+      <label for="id_username" class="form-label">Username</label>
+      <input type="text" name="username" maxlength="150" required class="form-control" id="id_username" placeholder="Choose a username">
+    </div>
+    <div class="mb-3">
+      <label for="id_password1" class="form-label">Password</label>
+      <input type="password" name="password1" required class="form-control" id="id_password1" placeholder="Enter a password">
+    </div>
+    <div class="mb-3">
+      <label for="id_password2" class="form-label">Confirm Password</label>
+      <input type="password" name="password2" required class="form-control" id="id_password2" placeholder="Confirm your password">
+    </div>
+    <button type="submit" class="btn btn-success">Register</button>
+  </form>
+  <script>
+    // Auto-fill registration form fields with demo data
+    document.addEventListener('DOMContentLoaded', function() {
+      function randomInt(n) { return Math.floor(Math.random() * n) + 1; }
+      var suffix = Date.now().toString().slice(-4) + randomInt(99);
+      document.getElementById('id_email').value = 'demo' + suffix + '@example.com';
+      document.getElementById('id_mobile').value = '9000000' + suffix;
+      document.getElementById('id_username').value = 'demo_user' + suffix;
+      document.getElementById('id_password1').value = 'Demo@1234';
+      document.getElementById('id_password2').value = 'Demo@1234';
+    });
+  </script>
+  <div class="register-footer">
+    Already have an account? <a href="{% url 'user_management:login' %}">Login</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  body {
+    background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+    min-height: 100vh;
+  }
+  .login-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    max-width: 380px;
+    margin: 3rem auto 0 auto;
+    padding: 2.5rem 2rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .login-card:hover {
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.22);
+  }
+  .login-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .login-logo img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  h2 {
+    color: #2d3a4b;
+    text-align: center;
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .btn {
+    width: 100%;
+    margin-top: 1rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 0.7rem;
+    border-radius: 6px;
+  }
+  .error-list {
+    color: #dc3545;
+    margin-bottom: 1rem;
+    padding-left: 1.2em;
+  }
+  .form-label {
+    font-weight: 500;
+    color: #495057;
+  }
+  .form-control {
+    border-radius: 6px;
+    padding: 0.7rem;
+    font-size: 1rem;
+    width: 100%;
+    border: 1px solid #ccc;
+    margin-bottom: 1rem;
+  }
+  .login-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    color: #6c757d;
+  }
+  .login-footer a {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .login-footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+<div class="login-card">
+  <a href="/" style="position:absolute;left:1.5rem;top:1.5rem;z-index:2;" title="Home">
+    <img src="https://cdn-icons-png.flaticon.com/512/25/25694.png" alt="Home" style="width:32px;height:32px;">
+  </a>
+  <div class="login-logo">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="User Login">
+  </div>
+  <h2>Sign In</h2>
+  <form method="post" autocomplete="on">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label for="id_username" class="form-label">Email or Mobile</label>
+      <input type="text" name="username" maxlength="150" autofocus required class="form-control" id="id_username" placeholder="Enter your email or mobile">
+    </div>
+    <div class="mb-3">
+      <label for="id_password" class="form-label">Password</label>
+      <input type="password" name="password" required class="form-control" id="id_password" placeholder="Enter your password">
+    </div>
+    <button type="submit" class="btn btn-primary">Login</button>
+  </form>
+  <div class="login-footer">
+    Don't have an account? <a href="{% url 'user_management:register' %}">Register</a>
+  </div>
+</div>
+{% endblock %}

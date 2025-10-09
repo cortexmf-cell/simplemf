@@ -22,4 +22,5 @@ urlpatterns = [
     path('ucc/', include('apps.ucc_management.urls')),
     path('orders/', include('apps.order_management.urls')),
     path('', include('apps.landing.urls')),
+    path('user/', include('apps.user_management.urls', namespace='user_management')),
 ]
