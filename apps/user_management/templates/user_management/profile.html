@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .profile-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        max-width: 420px;
+        margin: 3rem auto 0 auto;
+        padding: 2.5rem 2rem 2rem 2rem;
+        position: relative;
+        overflow: hidden;
+        transition: box-shadow 0.2s;
+    }
+    .profile-card:hover {
+        box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.22);
+    }
+    .profile-logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .profile-logo img {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    h2 {
+        color: #2d3a4b;
+        text-align: center;
+        margin-bottom: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+    .profile-info {
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+    .btn-place-order {
+        width: 100%;
+        font-weight: 600;
+        font-size: 1.1rem;
+        padding: 0.7rem;
+        border-radius: 6px;
+    }
+</style>
+<div class="profile-card">
+    <div class="profile-logo">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="User Profile">
+    </div>
+    <h2>{{ user.username|default:user.email }}</h2>
+    <div class="profile-info">
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Mobile:</strong> {{ user.mobile }}</p>
+    </div>
+    {% if show_only_ucc %}
+        <a href="{% url 'ucc_create_step1' %}" class="btn btn-primary btn-place-order mb-2">Create UCC</a>
+    {% else %}
+        <a href="{% url 'order_place' %}" class="btn btn-success btn-place-order mb-2">Place Order</a>
+        <a href="{% url 'ucc_create_step1' %}" class="btn btn-primary btn-place-order mb-2">Create UCC</a>
+    {% endif %}
+    <a href="{% url 'user_management:logout' %}" class="btn btn-outline-danger btn-place-order">Logout</a>
+</div>
+{% endblock %}

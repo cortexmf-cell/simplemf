@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-container" style="margin: 2rem auto; max-width: 600px;">
+    <h1>Order Preview</h1>
+    <table class="table table-bordered">
+        <tbody>
+            <tr><th>Order Reference ID</th><td>{{ order.mem_ord_ref_id }}</td></tr>
+            <tr><th>Member</th><td>{{ order.member }}</td></tr>
+            <tr><th>Investor</th><td>{{ order.investor }}</td></tr>
+            <tr><th>Order Type</th><td>{{ order.get_type_display }}</td></tr>
+            <tr><th>Scheme</th><td>{{ order.scheme }}</td></tr>
+            <tr><th>Amount</th><td>{{ order.amount }}</td></tr>
+            <tr><th>Physical/Demat</th><td>{{ order.get_phys_or_demat_display }}</td></tr>
+            <tr><th>Depository Account</th><td>{{ order.depository_acct }}</td></tr>
+        </tbody>
+    </table>
+    <form method="get" action="{% url 'payment_dummy' order.id %}">
+        <button type="submit" class="btn btn-success" style="width:100%;">Initiate Payment</button>
+    </form>
+</div>
+{% endblock %}

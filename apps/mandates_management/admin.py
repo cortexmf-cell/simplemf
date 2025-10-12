@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
 from django.db.models import Count, Q
+from django.utils import timezone
 from .models import (
     Mandate, MandateBankAccount, MemberMandateInfo,
     MandateDetails, MandateAuditTrail, MandateSxPLink,
@@ -116,7 +117,7 @@ class MandateAdmin(admin.ModelAdmin):
         if obj.ucc:
             return format_html(
                 '<a href="{}">{}</a>',
-                reverse('admin:starmf_ucc_change', args=[obj.ucc.pk]),
+                reverse('admin:ucc_management_ucc_change', args=[obj.ucc.pk]),
                 obj.ucc.client_code
             )
         return '-'

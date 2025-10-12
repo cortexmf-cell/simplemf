@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-container" style="margin: 2rem auto; max-width: 600px;">
+    <h1>Order Status</h1>
+    <table class="table table-bordered">
+        <tbody>
+            <tr><th>Order Reference ID</th><td>{{ order.mem_ord_ref_id }}</td></tr>
+            <tr><th>Member</th><td>{{ order.member }}</td></tr>
+            <tr><th>Investor</th><td>{{ order.investor }}</td></tr>
+            <tr><th>Order Type</th><td>{{ order.get_type_display }}</td></tr>
+            <tr><th>Scheme</th><td>{{ order.scheme }}</td></tr>
+            <tr><th>Amount</th><td>{{ order.amount }}</td></tr>
+            <tr><th>Physical/Demat</th><td>{{ order.get_phys_or_demat_display }}</td></tr>
+            <tr><th>Depository Account</th><td>{{ order.depository_acct }}</td></tr>
+            <tr><th>Order Status</th><td>{{ order.get_status_display }}</td></tr>
+            <tr><th>Payment Status</th><td>{{ payment_status }}</td></tr>
+        </tbody>
+    </table>
+    <a href="/orders/place/" class="btn btn-primary" style="width:100%;">Place New Order</a>
+    <a href="/" class="btn btn-secondary mt-2" style="width:100%;">Go to Home Page</a>
+</div>
+{% endblock %}

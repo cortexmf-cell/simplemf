@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Place Order</h2>
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background-color: #f4f7f6;
+        min-height: 100vh;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .form-container {
+        background-color: #ffffff;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 600px;
+    }
+    h2 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #555;
+        font-weight: 600;
+    }
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .btn {
+        display: inline-block;
+        font-weight: 600;
+        color: #fff;
+        text-align: center;
+        cursor: pointer;
+        background-color: #007bff;
+        border: 1px solid #007bff;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        border-radius: 0.25rem;
+        width: 100%;
+        margin-top: 1rem;
+        transition: background 0.2s;
+    }
+    .btn:hover {
+        background-color: #0056b3;
+    }
+    .error-list {
+        color: #dc3545;
+        margin-bottom: 1rem;
+        padding-left: 1.2em;
+    }
+</style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Order</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .form-group {
+            width: 100%;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+        .form-group-checkbox {
+            display: flex;
+            align-items: center;
+        }
+        .btn {
+            display: inline-block;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+            cursor: pointer;
+            background-color: #28a745;
+            border: 1px solid #28a745;
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+            border-radius: 0.25rem;
+            width: 100%;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background-color: #218838;
+        }
+        .error-list {
+            color: #dc3545;
+            margin-bottom: 1rem;
+            padding-left: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Place Order</h1>
+        {% if form.non_field_errors %}
+            <ul class="error-list">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if form.errors %}
+             <ul class="error-list">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        <li>{{ field|title }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}form-group-checkbox{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small style="color: #6c757d;">{{ field.help_text }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn">Place Order</button>
+        </form>
+    </div>
+    <script>
+        // Show/hide depository_acct field based on phys_or_demat selection
+        document.addEventListener('DOMContentLoaded', function() {
+            var physOrDemat = document.querySelector('select[name="phys_or_demat"]');
+            var depoField = document.querySelector('select[name="depository_acct"]')?.closest('.form-group');
+            function toggleDepository() {
+                if (physOrDemat && depoField) {
+                    if (physOrDemat.value === 'd') {
+                        depoField.style.display = '';
+                    } else {
+                        depoField.style.display = 'none';
+                    }
+                }
+            }
+            if (physOrDemat && depoField) {
+                toggleDepository();
+                physOrDemat.addEventListener('change', toggleDepository);
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

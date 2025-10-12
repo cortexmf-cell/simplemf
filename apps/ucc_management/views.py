@@ -1,8 +1,10 @@
+import logging
+from datetime import date, timedelta
+from django.urls import reverse
 from django.shortcuts import render, redirect
-from .forms import (
-    UCCStep1Form, HolderStep2Form, BankAccountStep3Form, DepositoryStep4Form, 
-    NominationStep5Form
-)
+from django.forms import formset_factory
+logger = logging.getLogger(__name__)
+from .forms import UCCStep1Form, HolderStep2Form, BankAccountStep3Form, DepositoryStep4Form, NominationStep5Form
 from .models import (
     Member, UCC, Person, Contact, Address, Holder, Identifier, UCCAddress, 
     BankAccount, BankAccountIdentifier, Depository, Nomination, Guardian,
@@ -10,65 +12,62 @@ from .models import (
     GenderChoices, OccupationCodeChoices, KYCTypeChoices, BankAccountTypeChoices,
     DepositoryCodeChoices, NominationRelationChoices, UCCStatusChoices, OnboardingChoices
 )
-from django.http import JsonResponse, HttpResponse
-from django.forms import formset_factory
-import json
-import base64
-from datetime import date, timedelta
-import time
-import logging
 
-# Get an instance of a logger
-logger = logging.getLogger(__name__)
+
+# Start New UCC: clears session and redirects to Step 1
+def ucc_start_new(request):
+    request.session.pop('ucc_id', None)
+    return redirect(reverse('ucc_create_step1'))
 
 def ucc_create_step1(request):
     """
     Step 1 of the UCC creation wizard.
     Handles basic account details.
     """
+    ucc_id = request.session.get('ucc_id')
+    ucc = None
+    if ucc_id:
+        try:
+            ucc = UCC.objects.get(id=ucc_id)
+        except UCC.DoesNotExist:
+            ucc = None
+
     if request.method == 'POST':
-        form = UCCStep1Form(request.POST)
+        form = UCCStep1Form(request.POST, instance=ucc)
         if form.is_valid():
-            # Ensure a default member exists
             member, _ = Member.objects.get_or_create(member_id='DEFAULT_MEMBER')
-            
-            # Create the UCC instance but don't save to DB yet
             ucc = form.save(commit=False)
             ucc.member = member
             ucc.status = UCCStatusChoices.DRAFT
-            # Set tax_code to be the same as tax_status
             ucc.tax_code = form.cleaned_data['tax_status']
-            
-            # Set required fields not in the form
-            ucc.client_code = f"DRAFT_{int(time.time())}"
+            if not ucc.client_code:
+                import time
+                ucc.client_code = f"DRAFT_{int(time.time())}"
             ucc.onboarding = OnboardingChoices.PAPERLESS
-
-            # Now save the instance with the new fields
             ucc.save()
-
-            # Store the new UCC ID in the session to use in subsequent steps
             request.session['ucc_id'] = ucc.id
-
-            # Redirect to the next step, preserving debug mode
             redirect_url = redirect('ucc_create_step2').url
             if request.GET.get('debug') == 'true':
                 redirect_url += '?debug=true'
             return redirect(redirect_url)
-        else:
-            # Log the form errors to the console
-            logger.error("UCC Step 1 form is not valid. Errors: %s", form.errors.as_json())
+        # If invalid, fall through to render with errors
     else:
-        if request.GET.get('debug') == 'true':
+        if request.GET.get('debug') == 'true' and ucc:
+            form = UCCStep1Form(instance=ucc)
+        elif request.GET.get('debug') == 'true':
             initial_data = {
                 'holding_nature': HoldingNatureChoices.SINGLE,
                 'tax_status': TaxStatusChoices.INDIVIDUAL,
                 'rdmp_idcw_pay_mode': PaymentModeChoices.NATIONAL_ELECTRONIC_FUND_TRANSFER,
                 'comm_mode': CommModeChoices.EMAIL,
                 'is_nomination_opted': True,
+                'is_client_physical': True,
+                'is_client_demat': True,
+                'nomination_auth_mode': 'O',  # OTP Authentication
             }
             form = UCCStep1Form(initial=initial_data)
         else:
-            form = UCCStep1Form()
+            form = UCCStep1Form(instance=ucc) if ucc else UCCStep1Form()
     
     return render(request, 'ucc_management/ucc_create_step1.html', {'form': form})
 
@@ -91,55 +90,107 @@ def ucc_create_step2(request):
         form = HolderStep2Form(request.POST)
         if form.is_valid():
             data = form.cleaned_data
-
-            # Create related objects
-            person = Person.objects.create(
-                first_name=data['first_name'],
-                middle_name=data['middle_name'],
-                last_name=data['last_name'],
-                dob=data['dob'],
-                gender=data['gender']
+            # Try to get existing primary holder for this UCC
+            holder = Holder.objects.filter(ucc=ucc, holder_rank='1').first()
+            # Person
+            if holder:
+                person = holder.person
+                contact = holder.contact
+                address_link = ucc.addresses.filter(address_type='COMM').first()
+                address = address_link.address if address_link else None
+            else:
+                person = None
+                contact = None
+                address = None
+            person, _ = Person.objects.update_or_create(
+                id=person.id if person else None,
+                defaults={
+                    'first_name': data['first_name'],
+                    'middle_name': data['middle_name'],
+                    'last_name': data['last_name'],
+                    'dob': data['dob'],
+                    'gender': data['gender'],
+                }
             )
-            contact = Contact.objects.create(
-                email_address=data['email_address'],
-                contact_number=data['contact_number'],
-                contact_type='PR' # Primary
+            contact, _ = Contact.objects.update_or_create(
+                id=contact.id if contact else None,
+                defaults={
+                    'email_address': data['email_address'],
+                    'contact_number': data['contact_number'],
+                    'contact_type': 'PR',
+                }
             )
-            address = Address.objects.create(
-                address_line_1=data['address_line_1'],
-                address_line_2=data['address_line_2'],
-                address_line_3=data['address_line_3'],
-                city=data['city'],
-                state=data['state'],
-                postalcode=data['postalcode']
+            address, _ = Address.objects.update_or_create(
+                id=address.id if address else None,
+                defaults={
+                    'address_line_1': data['address_line_1'],
+                    'address_line_2': data['address_line_2'],
+                    'address_line_3': data['address_line_3'],
+                    'city': data['city'],
+                    'state': data['state'],
+                    'postalcode': data['postalcode'],
+                }
             )
-            UCCAddress.objects.create(ucc=ucc, address=address, address_type='COMM')
-
-            holder = Holder.objects.create(
+            UCCAddress.objects.update_or_create(
                 ucc=ucc,
-                holder_rank='1', # Primary Holder
-                person=person,
-                contact=contact,
-                occ_code=data['occ_code'],
-                kyc_type=data['kyc_type'],
-                auth_mode='B' # Both
+                address_type='COMM',
+                defaults={'address': address}
             )
-            
-            pan_identifier = Identifier.objects.create(
+            holder, _ = Holder.objects.update_or_create(
+                ucc=ucc,
+                holder_rank='1',
+                defaults={
+                    'person': person,
+                    'contact': contact,
+                    'occ_code': data['occ_code'],
+                    'kyc_type': data['kyc_type'],
+                    'auth_mode': 'B',
+                }
+            )
+            # PAN identifier
+            pan_identifier, _ = Identifier.objects.update_or_create(
                 identifier_type='pan',
-                identifier_number=data['pan_number']
+                identifier_number=data['pan_number'],
             )
-            holder.identifiers.create(identifier=pan_identifier)
-
+            holder.identifiers.update_or_create(identifier=pan_identifier)
             request.session['holder_id'] = holder.id
-            
-            # Redirect to the next step, preserving debug mode
             redirect_url = redirect('ucc_create_step3').url
             if request.GET.get('debug') == 'true':
                 redirect_url += '?debug=true'
             return redirect(redirect_url)
     else:
-        if request.GET.get('debug') == 'true':
+        # Always prefer DB data if exists, for both debug and normal mode
+        holder = ucc.holders.filter(holder_rank='1').first()
+        initial_data = {}
+        if holder:
+            person = holder.person
+            contact = holder.contact
+            initial_data = {
+                'first_name': person.first_name,
+                'middle_name': person.middle_name,
+                'last_name': person.last_name,
+                'dob': person.dob,
+                'gender': person.gender,
+                'email_address': contact.email_address,
+                'contact_number': contact.contact_number,
+                'occ_code': holder.occ_code,
+                'kyc_type': holder.kyc_type,
+            }
+            comm_addr_link = ucc.addresses.filter(address_type='COMM').first()
+            if comm_addr_link:
+                addr = comm_addr_link.address
+                initial_data.update({
+                    'address_line_1': addr.address_line_1,
+                    'address_line_2': addr.address_line_2,
+                    'address_line_3': addr.address_line_3,
+                    'city': addr.city,
+                    'state': addr.state,
+                    'postalcode': addr.postalcode,
+                })
+            pan_id = holder.identifiers.filter(identifier__identifier_type='pan').first()
+            if pan_id:
+                initial_data['pan_number'] = pan_id.identifier.identifier_number
+        elif request.GET.get('debug') == 'true':
             initial_data = {
                 'first_name': 'Test', 'last_name': 'User', 'dob': '1990-01-01',
                 'gender': GenderChoices.MALE, 'email_address': 'test@example.com',
@@ -148,9 +199,7 @@ def ucc_create_step2(request):
                 'occ_code': OccupationCodeChoices.BUSINESS, 'kyc_type': KYCTypeChoices.KRA_COMPLIANT,
                 'pan_number': 'ABCDE1234F'
             }
-            form = HolderStep2Form(initial=initial_data)
-        else:
-            form = HolderStep2Form()
+        form = HolderStep2Form(initial=initial_data)
 
     return render(request, 'ucc_management/ucc_create_step2.html', {'form': form})
 
@@ -175,31 +224,51 @@ def ucc_create_step3(request):
         if formset.is_valid():
             for form in formset:
                 if form.has_changed():
-                    bank_account = form.save(commit=False)
-                    bank_account.ucc = ucc
-                    bank_account.save()
-
-                    if 'cancelled_cheque' in form.cleaned_data and form.cleaned_data['cancelled_cheque']:
-                        cheque_file = form.cleaned_data['cancelled_cheque']
+                    data = form.cleaned_data
+                    bank_account, _ = BankAccount.objects.update_or_create(
+                        ucc=ucc,
+                        bank_acc_num=data['bank_acc_num'],
+                        defaults={
+                            'ifsc_code': data['ifsc_code'],
+                            'bank_acc_type': data['bank_acc_type'],
+                            'account_owner': data['account_owner'],
+                            'bank_name': data['bank_name'],
+                        }
+                    )
+                    if 'cancelled_cheque' in data and data['cancelled_cheque']:
+                        cheque_file = data['cancelled_cheque']
                         encoded_file = base64.b64encode(cheque_file.read()).decode('utf-8')
-                        
-                        identifier = Identifier.objects.create(
+                        identifier, _ = Identifier.objects.update_or_create(
                             identifier_type='cancel_cheque',
                             identifier_number=cheque_file.name,
-                            file_name=cheque_file.name,
-                            file_size=cheque_file.size,
-                            file_blob=encoded_file
+                            defaults={
+                                'file_name': cheque_file.name,
+                                'file_size': cheque_file.size,
+                                'file_blob': encoded_file,
+                            }
                         )
-                        BankAccountIdentifier.objects.create(bank_account=bank_account, identifier=identifier)
-
+                        BankAccountIdentifier.objects.update_or_create(bank_account=bank_account, identifier=identifier)
             redirect_url = redirect('ucc_create_step4').url
             if request.GET.get('debug') == 'true':
                 redirect_url += '?debug=true'
             return redirect(redirect_url)
     else:
-        if request.GET.get('debug') == 'true':
+        # Always load from DB if available, for both debug and normal mode
+        existing_accounts = ucc.bank_accounts.all()
+        if existing_accounts.exists():
+            initial_data = []
+            for acc in existing_accounts:
+                initial_data.append({
+                    'ifsc_code': acc.ifsc_code,
+                    'bank_acc_num': acc.bank_acc_num,
+                    'bank_acc_type': acc.bank_acc_type,
+                    'account_owner': acc.account_owner,
+                    'bank_name': acc.bank_name,
+                })
+            formset = BankAccountFormSet(prefix='bank', initial=initial_data)
+        elif request.GET.get('debug') == 'true':
             initial_data = [{
-                'ifsc_code': 'TEST0000001', 'bank_acc_num': '123456789012',
+                    'bank_acc_num': '123456789012',
                 'bank_acc_type': BankAccountTypeChoices.SAVINGS_ACCOUNT,
                 'account_owner': 'Test User', 'bank_name': 'Test Bank of India'
             }]
@@ -226,43 +295,79 @@ def ucc_create_step4(request):
     DepositoryFormSet = formset_factory(DepositoryStep4Form, extra=1)
 
     if request.method == 'POST':
-        formset = DepositoryFormSet(request.POST, prefix='depository')
+        logger.info("Received POST for Step 4. Data: %s", request.POST)
+        formset = DepositoryFormSet(request.POST, prefix='depository', form_kwargs={'ucc_id': ucc_id})
+        any_error = False
+        for idx, form in enumerate(formset):
+            if not form.is_valid():
+                logger.error(f"Demat form {idx+1} errors: {form.errors}")
+                any_error = True
         if formset.is_valid():
-            # Get the first bank account to associate with depository accounts
-            first_bank_account = ucc.bank_accounts.first()
-            if not first_bank_account:
-                # This is an edge case, but good to handle.
-                # If there's no bank account, we can't proceed.
-                # A more robust solution might pass an error message.
-                return redirect('ucc_create_step3')
-
             for form in formset:
-                if form.has_changed():
-                    depository = form.save(commit=False)
-                    depository.ucc = ucc
-                    # Link the first available bank account to the depository record.
-                    depository.bank_account = first_bank_account
-                    depository.save()
-
-            # Check if nomination was opted for in step 1
+                if form.has_changed() and form.is_valid():
+                    data = form.cleaned_data
+                    depository, _ = Depository.objects.update_or_create(
+                        ucc=ucc,
+                        client_id=data['client_id'],
+                        defaults={
+                            'bank_account': data['bank_account'],
+                            'depository_code': data['depository_code'],
+                            'dp_id': data['dp_id'],
+                            'cmbp_id': data.get('cmbp_id'),
+                            'account_owner': data.get('account_owner'),
+                            'is_default': data.get('is_default', False),
+                        }
+                    )
             if ucc.is_nomination_opted:
                 redirect_url = redirect('ucc_create_step5').url
             else:
-                redirect_url = redirect('ucc_create_step6').url # Skip to review
-            
+                redirect_url = redirect('ucc_create_step6').url
             if request.GET.get('debug') == 'true':
                 redirect_url += '?debug=true'
             return redirect(redirect_url)
-    else:
-        if request.GET.get('debug') == 'true':
-            initial_data = [{
-                'depository_code': DepositoryCodeChoices.NSDL,
-                'dp_id': 'IN123456', 'client_id': '12345678',
-                'account_owner': 'Test User', 'is_default': True
-            }]
-            formset = DepositoryFormSet(prefix='depository', initial=initial_data)
         else:
-            formset = DepositoryFormSet(prefix='depository')
+            logger.error("Step 4 formset is invalid. Errors: %s", formset.errors)
+            logger.error("Step 4 non-form errors: %s", formset.non_form_errors())
+    else:
+        formset_kwargs = {'ucc_id': ucc_id}
+        # Always load from DB if available, for both debug and normal mode
+        existing_depositories = ucc.depositories.all()
+        if existing_depositories.exists():
+            initial_data = []
+            for dep in existing_depositories:
+                initial_data.append({
+                    'bank_account': dep.bank_account.id if dep.bank_account else None,
+                    'depository_code': dep.depository_code,
+                    'dp_id': dep.dp_id,
+                    'client_id': dep.client_id,
+                    'cmbp_id': dep.cmbp_id,
+                    'account_owner': dep.account_owner,
+                    'is_default': dep.is_default
+                })
+            formset = DepositoryFormSet(prefix='depository', initial=initial_data, form_kwargs=formset_kwargs)
+        elif request.GET.get('debug') == 'true':
+            first_bank = ucc.bank_accounts.first()
+            if not first_bank:
+                first_bank = BankAccount.objects.create(
+                    ucc=ucc,
+                    ifsc_code='TEST0000001',
+                    bank_acc_num='123456789012',
+                    bank_acc_type=BankAccountTypeChoices.SAVINGS_ACCOUNT,
+                    account_owner='Test User',
+                    bank_name='Test Bank of India'
+                )
+            initial_data = [{
+                'bank_account': first_bank.id,
+                'depository_code': DepositoryCodeChoices.NSDL,
+                'dp_id': '12345678',
+                'client_id': '87654321',
+                'cmbp_id': '87654321',
+                'account_owner': 'SELF',
+                'is_default': True
+            }]
+            formset = DepositoryFormSet(prefix='depository', initial=initial_data, form_kwargs=formset_kwargs)
+        else:
+            formset = DepositoryFormSet(prefix='depository', form_kwargs=formset_kwargs)
 
     return render(request, 'ucc_management/ucc_create_step4.html', {'formset': formset})
 
@@ -291,48 +396,89 @@ def ucc_create_step5(request):
             for form in formset:
                 if form.has_changed():
                     total_percent += form.cleaned_data.get('nomination_percent', 0)
-
             if total_percent > 100:
                 formset.add_error(None, "Total nomination percentage cannot exceed 100%.")
             else:
                 for form in formset:
                     if form.has_changed():
                         data = form.cleaned_data
-                        
-                        # Create Nominee Person, Address, Contact
-                        nom_person = Person.objects.create(first_name=data['nom_first_name'], last_name=data['nom_last_name'], dob=data['nom_dob'])
-                        nom_address = Address.objects.create(address_line_1=data['nom_address_line_1'], city=data['nom_city'], state=data['nom_state'], postalcode=data['nom_postalcode'])
-                        nom_contact = Contact.objects.create(email_address=data['nom_email'], contact_number=data['nom_phone'], contact_type='OT')
-
-                        # Create Nomination
-                        nomination = Nomination.objects.create(
+                        # Nominee Person
+                        nom_person, _ = Person.objects.update_or_create(
+                            first_name=data['nom_first_name'],
+                            last_name=data['nom_last_name'],
+                            dob=data['nom_dob'],
+                        )
+                        nom_address, _ = Address.objects.update_or_create(
+                            address_line_1=data['nom_address_line_1'],
+                            city=data['nom_city'],
+                            state=data['nom_state'],
+                            postalcode=data['nom_postalcode'],
+                        )
+                        nom_contact, _ = Contact.objects.update_or_create(
+                            email_address=data['nom_email'],
+                            contact_number=data['nom_phone'],
+                            contact_type='OT',
+                        )
+                        nomination, _ = Nomination.objects.update_or_create(
                             holder=holder,
                             person=nom_person,
-                            address=nom_address,
-                            contact=nom_contact,
-                            nomination_percent=data['nomination_percent'],
-                            nomination_relation=data['nomination_relation']
+                            defaults={
+                                'address': nom_address,
+                                'contact': nom_contact,
+                                'nomination_percent': data['nomination_percent'],
+                                'nomination_relation': data['nomination_relation'],
+                            }
                         )
-
-                        # Check if nominee is a minor and create Guardian if so
                         today = date.today()
                         is_minor = (today - data['nom_dob']) < timedelta(days=18*365.25)
                         nomination.is_minor = is_minor
                         nomination.save()
-
                         if is_minor and data.get('guard_first_name'):
-                            guard_person = Person.objects.create(first_name=data['guard_first_name'], last_name=data['guard_last_name'])
-                            guardian = Guardian.objects.create(nomination=nomination, person=guard_person)
+                            guard_person, _ = Person.objects.update_or_create(
+                                first_name=data['guard_first_name'],
+                                last_name=data['guard_last_name'],
+                            )
+                            guardian, _ = Guardian.objects.update_or_create(
+                                nomination=nomination,
+                                person=guard_person,
+                            )
                             if data.get('guard_pan'):
-                                guard_pan_id = Identifier.objects.create(identifier_type='pan', identifier_number=data['guard_pan'])
-                                guardian.identifiers.create(identifier=guard_pan_id)
-
+                                guard_pan_id, _ = Identifier.objects.update_or_create(
+                                    identifier_type='pan',
+                                    identifier_number=data['guard_pan']
+                                )
+                                guardian.identifiers.update_or_create(identifier=guard_pan_id)
                 redirect_url = redirect('ucc_create_step6').url
                 if request.GET.get('debug') == 'true':
                     redirect_url += '?debug=true'
                 return redirect(redirect_url)
     else:
-        if request.GET.get('debug') == 'true':
+        # Always load nominations from DB if available, for both debug and normal mode
+        nominations = holder.nominations.all()
+        initial_data = []
+        if nominations.exists():
+            for nom in nominations:
+                d = {
+                    'nom_first_name': nom.person.first_name,
+                    'nom_last_name': nom.person.last_name,
+                    'nom_dob': nom.person.dob,
+                    'nom_address_line_1': nom.address.address_line_1,
+                    'nom_city': nom.address.city,
+                    'nom_state': nom.address.state,
+                    'nom_postalcode': nom.address.postalcode,
+                    'nom_email': nom.contact.email_address,
+                    'nom_phone': nom.contact.contact_number,
+                    'nomination_percent': nom.nomination_percent,
+                    'nomination_relation': nom.nomination_relation,
+                }
+                if nom.is_minor and nom.guardian:
+                    d['guard_first_name'] = nom.guardian.person.first_name
+                    d['guard_last_name'] = nom.guardian.person.last_name
+                    pan_id = nom.guardian.identifiers.filter(identifier__identifier_type='pan').first()
+                    if pan_id:
+                        d['guard_pan'] = pan_id.identifier.identifier_number
+                initial_data.append(d)
+        elif request.GET.get('debug') == 'true':
             initial_data = [{
                 'nom_first_name': 'Nora', 'nom_last_name': 'Nominee', 'nom_dob': '2010-05-20',
                 'nom_address_line_1': '456 Guardian Way', 'nom_city': 'Minorville',
@@ -341,9 +487,7 @@ def ucc_create_step5(request):
                 'nomination_percent': 100, 'nomination_relation': NominationRelationChoices.SON,
                 'guard_first_name': 'Garry', 'guard_last_name': 'Guardian', 'guard_pan': 'FGHIJ5678K'
             }]
-            formset = NominationFormSet(prefix='nominee', initial=initial_data)
-        else:
-            formset = NominationFormSet(prefix='nominee')
+        formset = NominationFormSet(prefix='nominee', initial=initial_data)
 
     return render(request, 'ucc_management/ucc_create_step5.html', {'formset': formset})
 
@@ -354,13 +498,12 @@ def ucc_create_step6(request):
     ucc_id = request.session.get('ucc_id')
     if not ucc_id:
         return redirect('ucc_create_step1')
-
     try:
         ucc = UCC.objects.prefetch_related(
-            'holders__person', 
-            'holders__contact', 
+            'holders__person',
+            'holders__contact',
             'addresses__address',
-            'bank_accounts', 
+            'bank_accounts',
             'depositories',
             'holders__nominations__person',
             'holders__nominations__address',
@@ -368,34 +511,30 @@ def ucc_create_step6(request):
             'holders__nominations__guardian__person'
         ).get(id=ucc_id)
     except UCC.DoesNotExist:
-        if 'ucc_id' in request.session:
-            del request.session['ucc_id']
-        if 'holder_id' in request.session:
-            del request.session['holder_id']
+        request.session.pop('ucc_id', None)
+        request.session.pop('holder_id', None)
         return redirect('ucc_create_step1')
 
     if request.method == 'POST':
-        # Finalize the UCC
         ucc.status = UCCStatusChoices.PENDING_VERIFICATION
         ucc.save()
-
-        # Clean up session data
-        if 'ucc_id' in request.session:
-            del request.session['ucc_id']
-        if 'holder_id' in request.session:
-            del request.session['holder_id']
-        
+        request.session.pop('ucc_id', None)
+        request.session.pop('holder_id', None)
         return redirect('ucc_creation_success')
 
-    context = {
+    return render(request, 'ucc_management/ucc_create_step6.html', {
         'ucc': ucc,
         'primary_holder': ucc.holders.filter(holder_rank='1').first(),
-    }
-    return render(request, 'ucc_management/ucc_create_step6.html', context)
+    })
 
 
 def ucc_creation_success(request):
-    return render(request, 'ucc_management/ucc_creation_success.html')
+    from django.urls import reverse
+    from django.shortcuts import redirect
+
+    def ucc_creation_success(request):
+        # Optionally show a message, then redirect to landing
+        return redirect('landing_page')
 
 def validate_form_field(request):
     if request.method == 'POST':

@@ -22,7 +22,8 @@
     </style>
 </head>
 <body>
-    <div class="form-container">
+    <div class="form-container" style="position: relative;">
+        <a href="{% url 'ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" style="position: absolute; top: 1rem; right: 1rem; font-size: 0.95rem; background: #dc3545; color: #fff; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; z-index: 10;">Reset Data</a>
         <h1>Step 4: Depository (Demat) Accounts</h1>
         <form method="post">
             {% csrf_token %}
@@ -30,19 +31,58 @@
             <div id="formset-container">
                 {% for form in formset %}
                 <div class="form-instance">
+                    {% if form.non_field_errors %}
+                        <ul class="error-list" style="list-style: none; padding: 1rem; margin-bottom: 1rem; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 4px;">
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
                     <div class="form-grid">
-                        <div class="form-group"><label for="{{ form.depository_code.id_for_label }}">{{ form.depository_code.label }}</label>{{ form.depository_code }}</div>
-                        <div class="form-group"><label for="{{ form.dp_id.id_for_label }}">{{ form.dp_id.label }}</label>{{ form.dp_id }}</div>
-                        <div class="form-group"><label for="{{ form.client_id.id_for_label }}">{{ form.client_id.label }}</label>{{ form.client_id }}</div>
-                        <div class="form-group"><label for="{{ form.cmbp_id.id_for_label }}">{{ form.cmbp_id.label }}</label>{{ form.cmbp_id }}</div>
-                        <div class="form-group"><label for="{{ form.account_owner.id_for_label }}">{{ form.account_owner.label }}</label>{{ form.account_owner }}</div>
-                        <div class="form-group"><label for="{{ form.is_default.id_for_label }}">{{ form.is_default.label }}</label>{{ form.is_default }}</div>
+                        <div class="form-group"><label for="{{ form.bank_account.id_for_label }}">{{ form.bank_account.label }}</label>{{ form.bank_account }}
+                            {% for error in form.bank_account.errors %}
+                                <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group"><label for="{{ form.depository_code.id_for_label }}">{{ form.depository_code.label }}</label>{{ form.depository_code }}
+                            {% for error in form.depository_code.errors %}
+                                <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group"><label for="{{ form.dp_id.id_for_label }}">{{ form.dp_id.label }}</label>{{ form.dp_id }}
+                            {% for error in form.dp_id.errors %}
+                                <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group"><label for="{{ form.client_id.id_for_label }}">{{ form.client_id.label }}</label>{{ form.client_id }}
+                            {% for error in form.client_id.errors %}
+                                <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group"><label for="{{ form.cmbp_id.id_for_label }}">{{ form.cmbp_id.label }}</label>{{ form.cmbp_id }}
+                            {% for error in form.cmbp_id.errors %}
+                                <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group"><label for="{{ form.account_owner.id_for_label }}">{{ form.account_owner.label }}</label>{{ form.account_owner }}
+                            {% for error in form.account_owner.errors %}
+                                <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group"><label for="{{ form.is_default.id_for_label }}">{{ form.is_default.label }}</label>{{ form.is_default }}
+                            {% for error in form.is_default.errors %}
+                                <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
             <button type="button" id="add-form" class="add-row-btn">Add Another Depository Account</button>
-            <button type="submit" class="btn">Next: Add Nominees</button>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <a href="{% url 'ucc_create_step3' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn" style="background-color: #6c757d; border-color: #6c757d; width: 50%;">Back</a>
+                <button type="submit" class="btn" style="width: 50%;">Next: Add Nominees</button>
+            </div>
         </form>
     </div>
 

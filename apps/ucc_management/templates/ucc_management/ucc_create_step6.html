@@ -17,7 +17,8 @@
     </style>
 </head>
 <body>
-    <div class="review-container">
+    <div class="review-container" style="position: relative;">
+        <a href="{% url 'ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" style="position: absolute; top: 1rem; right: 1rem; font-size: 0.95rem; background: #dc3545; color: #fff; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; z-index: 10;">Reset Data</a>
         <h1>Step 6: Review and Submit</h1>
         <p style="text-align: center; color: #666;">Please review all the information carefully before submitting.</p>
 
@@ -100,7 +101,10 @@
 
         <form method="post">
             {% csrf_token %}
-            <button type="submit" class="btn">Confirm and Submit UCC</button>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <a href="{% url 'ucc_create_step5' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn" style="background-color: #6c757d; border-color: #6c757d; width: 50%; font-size: 1.2rem;">Back</a>
+                <button type="submit" class="btn" style="width: 50%; font-size: 1.2rem;">Confirm and Submit UCC</button>
+            </div>
         </form>
     </div>
 </body>

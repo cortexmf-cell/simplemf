@@ -2,11 +2,33 @@ from django import forms
 from .models import UCC, Person, BankAccount, Depository, Nomination, GenderChoices, OccupationCodeChoices, KYCTypeChoices, NominationRelationChoices
 
 class UCCStep1Form(forms.ModelForm):
+    def get_initial_for_field(self, field, field_name):
+        if field_name == 'is_nomination_opted' and self.instance is not None:
+            # Always return string 'True' or 'False' for the form field
+            return 'True' if getattr(self.instance, 'is_nomination_opted', False) else 'False'
+        return super().get_initial_for_field(field, field_name)
+    def __init__(self, *args, **kwargs):
+        instance = kwargs.get('instance')
+        if instance is not None:
+            # Convert Boolean to string for TypedChoiceField
+            initial = kwargs.get('initial', {})
+            initial = dict(initial)  # copy
+            initial['is_nomination_opted'] = 'True' if instance.is_nomination_opted else 'False'
+            kwargs['initial'] = initial
+        super().__init__(*args, **kwargs)
     is_nomination_opted = forms.TypedChoiceField(
         coerce=lambda x: x == 'True',
         choices=((True, 'Yes'), (False, 'No')),
         widget=forms.RadioSelect,
         label="Opt for Nomination?"
+    )
+
+    from .models import NominationAuthModeChoices
+    nomination_auth_mode = forms.ChoiceField(
+        choices=[('', '---------')] + list(NominationAuthModeChoices.choices),
+        widget=forms.RadioSelect(attrs={'class': 'nomination-auth-mode-radio'}),
+        required=False,
+        label="Nomination Authentication Mode"
     )
 
     class Meta:
@@ -95,9 +117,11 @@ class BankAccountStep3Form(forms.ModelForm):
 
 
 class DepositoryStep4Form(forms.ModelForm):
+    bank_account = forms.ModelChoiceField(queryset=BankAccount.objects.none(), label="Link to Bank Account")
+
     class Meta:
         model = Depository
-        fields = ['depository_code', 'dp_id', 'client_id', 'cmbp_id', 'account_owner', 'is_default']
+        fields = ['bank_account', 'depository_code', 'dp_id', 'client_id', 'cmbp_id', 'account_owner', 'is_default']
         labels = {
             'depository_code': 'Depository',
             'dp_id': 'DP ID',
@@ -106,6 +130,13 @@ class DepositoryStep4Form(forms.ModelForm):
             'account_owner': 'Account Owner',
             'is_default': 'Is this the default Demat account?',
         }
+
+    def __init__(self, *args, **kwargs):
+        ucc_id = kwargs.pop('ucc_id', None)
+        super().__init__(*args, **kwargs)
+        if ucc_id:
+            self.fields['bank_account'].queryset = BankAccount.objects.filter(ucc_id=ucc_id)
+
 
 class NominationStep5Form(forms.Form):
     # Nominee Person fields
