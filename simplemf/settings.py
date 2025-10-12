@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'apps.main',
     'apps.ucc_management',
     'apps.order_management',
     'apps.systematic_txn_management',
