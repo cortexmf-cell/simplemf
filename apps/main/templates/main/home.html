@@ -236,6 +236,28 @@
             margin-top: 1rem;
         }
 
+        .login-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            margin-left: 1rem;
+        }
+
+        .login-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+        }
+
         @keyframes pulse {
             0%, 100% {
                 transform: scale(1);
@@ -415,6 +437,13 @@
                 font-size: 0.95rem;
             }
 
+            .login-button {
+                margin-left: 0;
+                margin-top: 1rem;
+                display: block;
+                text-align: center;
+            }
+
             .cards-grid {
                 grid-template-columns: 1fr;
                 gap: 1rem;
@@ -487,7 +516,10 @@
         <section class="hero">
             <h1>Mutual Funds<br>Reimagined</h1>
             <p class="subtitle">Experience the future of investment management</p>
-            <div class="coming-soon-badge">Coming Soon</div>
+            <div style="margin-top: 2rem;">
+                <div class="coming-soon-badge">Coming Soon</div>
+                <a href="{% url 'user_management:login' %}" class="login-button">Login</a>
+            </div>
         </section>
 
         <!-- Resources section -->
