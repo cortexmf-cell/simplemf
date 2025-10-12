@@ -1,127 +1,254 @@
-"""
-Signal handlers for Masters models.
-"""
-
-from django.db.models.signals import post_save, pre_save
+from django.db.models.signals import pre_save, post_save, post_delete
 from django.dispatch import receiver
 from django.core.cache import cache
-from . import models
-import logging
-
-logger = logging.getLogger(__name__)
-
-
-# ==================== Cache Invalidation ====================
-
-@receiver(post_save, sender=models.Scheme)
-def invalidate_scheme_cache(sender, instance, **kwargs):
-    """Invalidate scheme-related caches."""
-    cache_keys = [
-        f'scheme_bse_{instance.scheme_bse_code}',
-        f'scheme_isin_{instance.scheme_isin}',
-        f'scheme_{instance.id}',
-        f'schemes_amc_{instance.amc_id}',
-        'active_schemes',
-    ]
-    cache.delete_many(cache_keys)
-    logger.info(f"Invalidated cache for scheme: {instance.scheme_bse_code}")
+from django.db import transaction
+from .models import (
+    AMC, RTA, Scheme, SchemeTransactionDetail, NAV,
+    Country, Bank, BankBranch, ErrorCode, HolidayCalendar,
+    TaxCode, OccupationCode, ThresholdConfiguration, SystemConfiguration
+)
 
 
-@receiver(post_save, sender=models.NAV)
-def invalidate_nav_cache(sender, instance, **kwargs):
-    """Invalidate NAV-related caches."""
-    cache_keys = [
-        f'latest_nav_scheme_{instance.scheme_id}',
-        f'nav_scheme_{instance.scheme_id}_date_{instance.nav_date}',
-    ]
-    cache.delete_many(cache_keys)
-    logger.info(f"Invalidated NAV cache for scheme: {instance.scheme.scheme_bse_code} on {instance.nav_date}")
+@receiver(pre_save, sender=AMC)
+def amc_pre_save(sender, instance, **kwargs):
+    if instance.pk:
+        try:
+            old_instance = sender.objects.get(pk=instance.pk)
+            if old_instance.amc_code != instance.amc_code:
+                cache_key = f'amc_{old_instance.amc_code}'
+                cache.delete(cache_key)
+        except sender.DoesNotExist:
+            pass
 
 
-@receiver(post_save, sender=models.SystemConfiguration)
-def invalidate_config_cache(sender, instance, **kwargs):
-    """Invalidate configuration cache."""
-    cache.delete(f'config_{instance.config_key}')
-    cache.delete('all_configs')
-    logger.info(f"Invalidated config cache: {instance.config_key}")
+@receiver(post_save, sender=AMC)
+def amc_post_save(sender, instance, created, **kwargs):
+    cache_key = f'amc_{instance.amc_code}'
+    cache.delete(cache_key)
+    cache.delete('amc_list_active')
 
 
-@receiver(post_save, sender=models.HolidayCalendar)
-def invalidate_holiday_cache(sender, instance, **kwargs):
-    """Invalidate holiday cache."""
-    cache_keys = [
-        f'holiday_{instance.holiday_date}_{instance.holiday_type}',
-        f'holidays_{instance.holiday_type}',
-        'all_holidays',
-    ]
-    cache.delete_many(cache_keys)
-    logger.info(f"Invalidated holiday cache for: {instance.holiday_date}")
+@receiver(post_delete, sender=AMC)
+def amc_post_delete(sender, instance, **kwargs):
+    cache_key = f'amc_{instance.amc_code}'
+    cache.delete(cache_key)
+    cache.delete('amc_list_active')
 
 
-# ==================== Data Validation and Normalization ====================
-
-@receiver(pre_save, sender=models.Bank)
-def normalize_bank_data(sender, instance, **kwargs):
-    """Normalize bank data before saving."""
-    if instance.ifsc_code:
-        instance.ifsc_code = instance.ifsc_code.strip().upper()
-    if instance.micr_code:
-        instance.micr_code = instance.micr_code.strip()
-    if instance.bse_bank_code:
-        instance.bse_bank_code = instance.bse_bank_code.strip().upper()
-
-
-@receiver(pre_save, sender=models.Scheme)
-def normalize_scheme_data(sender, instance, **kwargs):
-    """Normalize scheme data before saving."""
-    if instance.scheme_bse_code:
-        instance.scheme_bse_code = instance.scheme_bse_code.strip().upper()
-    if instance.scheme_isin:
-        instance.scheme_isin = instance.scheme_isin.strip().upper()
-    if instance.parent_scheme_code:
-        instance.parent_scheme_code = instance.parent_scheme_code.strip().upper()
+@receiver(pre_save, sender=RTA)
+def rta_pre_save(sender, instance, **kwargs):
+    if instance.pk:
+        try:
+            old_instance = sender.objects.get(pk=instance.pk)
+            if old_instance.rta_code != instance.rta_code:
+                cache_key = f'rta_{old_instance.rta_code}'
+                cache.delete(cache_key)
+        except sender.DoesNotExist:
+            pass
 
 
-@receiver(pre_save, sender=models.AMC)
-def normalize_amc_data(sender, instance, **kwargs):
-    """Normalize AMC data before saving."""
-    if instance.amc_code:
-        instance.amc_code = instance.amc_code.strip().upper()
+@receiver(post_save, sender=RTA)
+def rta_post_save(sender, instance, created, **kwargs):
+    cache_key = f'rta_{instance.rta_code}'
+    cache.delete(cache_key)
+    cache.delete('rta_list_active')
 
 
-@receiver(pre_save, sender=models.Country)
-def normalize_country_data(sender, instance, **kwargs):
-    """Normalize country data before saving."""
-    if instance.country_code:
-        instance.country_code = instance.country_code.strip().upper()
+@receiver(post_delete, sender=RTA)
+def rta_post_delete(sender, instance, **kwargs):
+    cache_key = f'rta_{instance.rta_code}'
+    cache.delete(cache_key)
+    cache.delete('rta_list_active')
 
 
-# ==================== Logging ====================
-
-@receiver(post_save, sender=models.Scheme)
-def log_scheme_changes(sender, instance, created, **kwargs):
-    """Log scheme creation and updates."""
-    if created:
-        logger.info(f"New scheme created: {instance.scheme_bse_code} - {instance.scheme_name}")
-    else:
-        logger.info(f"Scheme updated: {instance.scheme_bse_code}")
-
-
-@receiver(post_save, sender=models.NAV)
-def log_nav_updates(sender, instance, created, **kwargs):
-    """Log NAV updates."""
-    if created:
-        logger.info(
-            f"NAV added for {instance.scheme.scheme_bse_code}: "
-            f"Date={instance.nav_date}, NAV={instance.nav}"
-        )
+@receiver(pre_save, sender=Scheme)
+def scheme_pre_save(sender, instance, **kwargs):
+    if instance.pk:
+        try:
+            old_instance = sender.objects.get(pk=instance.pk)
+            if old_instance.scheme_bse_code != instance.scheme_bse_code:
+                cache_key = f'scheme_{old_instance.scheme_bse_code}'
+                cache.delete(cache_key)
+            if old_instance.scheme_isin != instance.scheme_isin:
+                cache_key = f'scheme_isin_{old_instance.scheme_isin}'
+                cache.delete(cache_key)
+        except sender.DoesNotExist:
+            pass
 
 
-@receiver(post_save, sender=models.HolidayCalendar)
-def log_holiday_changes(sender, instance, created, **kwargs):
-    """Log holiday calendar changes."""
-    if created:
-        logger.info(
-            f"Holiday added: {instance.holiday_date} - {instance.description} "
-            f"(Type: {instance.holiday_type})"
-        )
+@receiver(post_save, sender=Scheme)
+def scheme_post_save(sender, instance, created, **kwargs):
+    cache_key = f'scheme_{instance.scheme_bse_code}'
+    cache.delete(cache_key)
+    cache_key = f'scheme_isin_{instance.scheme_isin}'
+    cache.delete(cache_key)
+    cache.delete(f'scheme_list_amc_{instance.amc_id}')
+    cache.delete('scheme_list_active')
+
+
+@receiver(post_delete, sender=Scheme)
+def scheme_post_delete(sender, instance, **kwargs):
+    cache_key = f'scheme_{instance.scheme_bse_code}'
+    cache.delete(cache_key)
+    cache_key = f'scheme_isin_{instance.scheme_isin}'
+    cache.delete(cache_key)
+    cache.delete(f'scheme_list_amc_{instance.amc_id}')
+    cache.delete('scheme_list_active')
+
+
+@receiver(post_save, sender=SchemeTransactionDetail)
+def scheme_transaction_detail_post_save(sender, instance, created, **kwargs):
+    cache_key = f'scheme_txn_{instance.scheme_id}_{instance.transaction_type}'
+    cache.delete(cache_key)
+
+
+@receiver(post_delete, sender=SchemeTransactionDetail)
+def scheme_transaction_detail_post_delete(sender, instance, **kwargs):
+    cache_key = f'scheme_txn_{instance.scheme_id}_{instance.transaction_type}'
+    cache.delete(cache_key)
+
+
+@receiver(post_save, sender=NAV)
+def nav_post_save(sender, instance, created, **kwargs):
+    cache_key = f'nav_{instance.scheme_id}_latest'
+    cache.delete(cache_key)
+    cache_key = f'nav_{instance.scheme_id}_{instance.nav_date}'
+    cache.delete(cache_key)
+
+
+@receiver(post_delete, sender=NAV)
+def nav_post_delete(sender, instance, **kwargs):
+    cache_key = f'nav_{instance.scheme_id}_latest'
+    cache.delete(cache_key)
+    cache_key = f'nav_{instance.scheme_id}_{instance.nav_date}'
+    cache.delete(cache_key)
+
+
+@receiver(post_save, sender=Country)
+def country_post_save(sender, instance, created, **kwargs):
+    cache_key = f'country_{instance.country_code}'
+    cache.delete(cache_key)
+    cache.delete('country_list_active')
+
+
+@receiver(post_delete, sender=Country)
+def country_post_delete(sender, instance, **kwargs):
+    cache_key = f'country_{instance.country_code}'
+    cache.delete(cache_key)
+    cache.delete('country_list_active')
+
+
+@receiver(pre_save, sender=BankBranch)
+def bank_branch_pre_save(sender, instance, **kwargs):
+    if instance.pk:
+        try:
+            old_instance = sender.objects.get(pk=instance.pk)
+            if old_instance.ifsc_code != instance.ifsc_code:
+                cache_key = f'bank_branch_{old_instance.ifsc_code}'
+                cache.delete(cache_key)
+        except sender.DoesNotExist:
+            pass
+
+
+@receiver(post_save, sender=BankBranch)
+def bank_branch_post_save(sender, instance, created, **kwargs):
+    cache_key = f'bank_branch_{instance.ifsc_code}'
+    cache.delete(cache_key)
+    cache.delete(f'bank_branches_{instance.bank_id}')
+
+
+@receiver(post_delete, sender=BankBranch)
+def bank_branch_post_delete(sender, instance, **kwargs):
+    cache_key = f'bank_branch_{instance.ifsc_code}'
+    cache.delete(cache_key)
+    cache.delete(f'bank_branches_{instance.bank_id}')
+
+
+@receiver(post_save, sender=ErrorCode)
+def error_code_post_save(sender, instance, created, **kwargs):
+    cache_key = f'error_code_{instance.error_code}'
+    cache.delete(cache_key)
+    cache.delete(f'error_codes_{instance.module}')
+
+
+@receiver(post_delete, sender=ErrorCode)
+def error_code_post_delete(sender, instance, **kwargs):
+    cache_key = f'error_code_{instance.error_code}'
+    cache.delete(cache_key)
+    cache.delete(f'error_codes_{instance.module}')
+
+
+@receiver(post_save, sender=HolidayCalendar)
+def holiday_calendar_post_save(sender, instance, created, **kwargs):
+    cache_key = f'holiday_{instance.holiday_date}_{instance.holiday_type}'
+    cache.delete(cache_key)
+    cache.delete('holidays_list')
+
+
+@receiver(post_delete, sender=HolidayCalendar)
+def holiday_calendar_post_delete(sender, instance, **kwargs):
+    cache_key = f'holiday_{instance.holiday_date}_{instance.holiday_type}'
+    cache.delete(cache_key)
+    cache.delete('holidays_list')
+
+
+@receiver(post_save, sender=TaxCode)
+def tax_code_post_save(sender, instance, created, **kwargs):
+    cache_key = f'tax_code_{instance.tax_code}'
+    cache.delete(cache_key)
+    cache.delete('tax_codes_active')
+
+
+@receiver(post_delete, sender=TaxCode)
+def tax_code_post_delete(sender, instance, **kwargs):
+    cache_key = f'tax_code_{instance.tax_code}'
+    cache.delete(cache_key)
+    cache.delete('tax_codes_active')
+
+
+@receiver(post_save, sender=OccupationCode)
+def occupation_code_post_save(sender, instance, created, **kwargs):
+    cache_key = f'occupation_code_{instance.occupation_code}'
+    cache.delete(cache_key)
+    cache.delete('occupation_codes_active')
+
+
+@receiver(post_delete, sender=OccupationCode)
+def occupation_code_post_delete(sender, instance, **kwargs):
+    cache_key = f'occupation_code_{instance.occupation_code}'
+    cache.delete(cache_key)
+    cache.delete('occupation_codes_active')
+
+
+@receiver(post_save, sender=ThresholdConfiguration)
+def threshold_configuration_post_save(sender, instance, created, **kwargs):
+    cache_key = f'threshold_{instance.threshold_type}'
+    cache.delete(cache_key)
+    if instance.member_id:
+        cache.delete(f'threshold_member_{instance.member_id}')
+    if instance.scheme_id:
+        cache.delete(f'threshold_scheme_{instance.scheme_id}')
+
+
+@receiver(post_delete, sender=ThresholdConfiguration)
+def threshold_configuration_post_delete(sender, instance, **kwargs):
+    cache_key = f'threshold_{instance.threshold_type}'
+    cache.delete(cache_key)
+    if instance.member_id:
+        cache.delete(f'threshold_member_{instance.member_id}')
+    if instance.scheme_id:
+        cache.delete(f'threshold_scheme_{instance.scheme_id}')
+
+
+@receiver(post_save, sender=SystemConfiguration)
+def system_configuration_post_save(sender, instance, created, **kwargs):
+    cache_key = f'config_{instance.config_key}'
+    cache.delete(cache_key)
+    cache.delete('system_configs_all')
+
+
+@receiver(post_delete, sender=SystemConfiguration)
+def system_configuration_post_delete(sender, instance, **kwargs):
+    cache_key = f'config_{instance.config_key}'
+    cache.delete(cache_key)
+    cache.delete('system_configs_all')
