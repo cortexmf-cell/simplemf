@@ -74,6 +74,37 @@
             background: rgba(26, 26, 46, 0.8);
         }
 
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .nav-button:hover {
+            background: var(--highlight-color);
+            border-color: var(--highlight-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                display: none;
+            }
+        }
+
         .logo {
             font-size: 1.8rem;
             font-weight: 700;
@@ -377,6 +408,12 @@
     <!-- Header -->
     <header>
         <div class="logo">SimpleMF</div>
+        <nav class="nav-buttons">
+            <a href="#" class="nav-button">Onboard</a>
+            <a href="#" class="nav-button">Transact</a>
+            <a href="#" class="nav-button">Payments</a>
+            <a href="#" class="nav-button">Mandates</a>
+        </nav>
     </header>
 
     <!-- Main content -->
