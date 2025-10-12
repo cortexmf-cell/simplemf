@@ -9,6 +9,6 @@ class OrderManagementConfig(AppConfig):
     def ready(self):
         """Import signals when the app is ready"""
         try:
-            import orders.signals  # noqa F401
+            import apps.order_management.signals  # noqa F401
         except ImportError:
             pass

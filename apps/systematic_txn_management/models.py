@@ -7,8 +7,8 @@ from django.utils import timezone
 from decimal import Decimal
 import uuid
 
-from ucc_management.models import UCC, Member, BankAccount, DepositoryAccount
-from order_management.models import OrderHolder
+from apps.ucc_management.models import Member, UCC, BankAccount, Depository
+from apps.order_management.models import OrderHolder, Order
 from .managers import SxPManager, SxPTopupManager, SxPPauseManager, SxPCancelManager, SxPHistoryManager
 
 
@@ -91,7 +91,7 @@ class SxP(models.Model):
     )
 
     # Relationships
-    investor = models.ForeignKey(Investor, on_delete=models.PROTECT, related_name='sxps')
+    investor = models.ForeignKey(UCC, on_delete=models.PROTECT, related_name='sxps')
     member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name='sxps')
     parent_client_code = models.CharField(max_length=50, blank=True, null=True)
 
@@ -144,7 +144,7 @@ class SxP(models.Model):
 
     # Account information
     depository_acct = models.ForeignKey(
-        DepositoryAccount,
+        Depository,
         on_delete=models.PROTECT,
         blank=True,
         null=True,
@@ -219,10 +219,7 @@ class SxP(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Manager
-    objects = SxPTopupManager()
-
-    # Manager
+        # Manager
     objects = SxPManager()
 
     class Meta:
@@ -493,6 +490,71 @@ class SxPPause(models.Model):
             errors['paused_till'] = "Pause end date must be after pause start date"
         if errors:
             raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class SxPCancel(models.Model):
+    """Cancellation information for SxP"""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sxp = models.OneToOneField(SxP, on_delete=models.CASCADE, related_name='cancel')
+    reason = models.CharField(max_length=2, choices=SxPCancelReason.choices)
+    remarks = models.TextField(blank=True, null=True)
+    cancelled_at = models.DateTimeField(auto_now_add=True)
+
+    # Manager
+    objects = SxPCancelManager()
+
+    class Meta:
+        db_table = 'sxp_cancel'
+        verbose_name = 'SxP Cancellation'
+        verbose_name_plural = 'SxP Cancellations'
+        indexes = [
+            models.Index(fields=['sxp']),
+            models.Index(fields=['reason']),
+        ]
+
+    def __str__(self):
+        return f"Cancellation for {self.sxp} - {self.get_reason_display()}"
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class SxPHistory(models.Model):
+    """History entries for SxP"""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sxp = models.ForeignKey(
+        SxP,
+        on_delete=models.CASCADE,
+        related_name='history_entries'
+    )
+    event_type = models.CharField(max_length=50)
+    details = models.JSONField()
+    user = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Manager
+    objects = SxPHistoryManager()
+
+    class Meta:
+        db_table = 'sxp_history'
+        verbose_name = 'SxP History'
+        verbose_name_plural = 'SxP History'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['sxp']),
+            models.Index(fields=['event_type']),
+            models.Index(fields=['created_at']),
+        ]
+
+    def __str__(self):
+        return f"History entry for {self.sxp} - {self.event_type}"
 
     def save(self, *args, **kwargs):
         self.full_clean()

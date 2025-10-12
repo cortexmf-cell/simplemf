@@ -67,12 +67,12 @@ class Mandate(models.Model):
 
     # Member and UCC references (from existing modules)
     member = models.ForeignKey(
-        'starmf.Member',  # Reference to Member model from main module
+        'ucc_management.Member',
         on_delete=models.PROTECT,
         related_name='mandates'
     )
     ucc = models.ForeignKey(
-        'starmf.UCC',  # Reference to UCC model from main module
+        'ucc_management.UCC',
         on_delete=models.PROTECT,
         related_name='mandates'
     )
@@ -474,7 +474,7 @@ class MandateSxPLink(models.Model):
         related_name='sxp_links'
     )
     sxp_registration = models.ForeignKey(
-        'starmf.SxPRegistration',  # Reference to SxP model from main module
+        'systematic_txn_management.SxP',
         on_delete=models.PROTECT,
         related_name='mandate_links'
     )
