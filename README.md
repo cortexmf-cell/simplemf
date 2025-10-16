@@ -99,6 +99,85 @@ docker compose -f docker/docker-compose.yml down
 
 This will stop and remove the containers and the network created by `docker-compose`.
 
+
+## Systematic Development & Merging Workflow
+
+To ensure clean, organized, and collaborative development, follow this Git workflow:
+
+### 1. Branch Structure
+
+- **main** (or **master**): Production-ready code only.
+- **develop**: Integration branch for features and fixes before release.
+- **feature/xyz**, **bugfix/xyz**: Short-lived branches for each new feature or bugfix.
+
+### 2. Step-by-Step Guide
+
+#### a. Clone the Repository (if not already done)
+```bash
+git clone <your-repository-url>
+cd simplemf
+```
+
+#### b. Create and Switch to the Develop Branch
+```bash
+git checkout -b develop origin/develop
+# If develop does not exist yet:
+git checkout -b develop
+git push -u origin develop
+```
+
+#### c. Create a Feature or Bugfix Branch
+```bash
+# For a new feature:
+git checkout -b feature/<feature-name>
+# For a bugfix:
+git checkout -b bugfix/<bug-description>
+```
+
+#### d. Make Changes and Commit
+```bash
+# Work on your code, then stage and commit:
+git add .
+git commit -m "Describe your changes"
+```
+
+#### e. Push Your Branch
+```bash
+git push -u origin feature/<feature-name>
+# or
+git push -u origin bugfix/<bug-description>
+```
+
+#### f. Create a Pull Request (PR)
+
+- Go to your repository on GitHub/GitLab/Bitbucket.
+- Open a PR from your feature/bugfix branch into **develop**.
+- Request reviews, run tests, and resolve any issues.
+
+#### g. Merge and Clean Up
+
+- After approval and successful tests, merge the PR into **develop**.
+- Delete the feature/bugfix branch after merging.
+
+#### h. Release to Production
+
+- When ready for release, open a PR from **develop** to **main** (or **master**).
+- After review, merge to main and deploy.
+
+### 3. Best Practices
+
+- Keep feature branches focused and short-lived.
+- Pull latest changes from **develop** before starting new work:
+  ```bash
+  git checkout develop
+  git pull origin develop
+  ```
+- Write clear commit messages.
+- Use PRs for all merges (avoid direct pushes to develop/main).
+- Run tests and review code before merging.
+
+---
+
 ## Additional Commands
 
 - **Run a command in the web container**:
