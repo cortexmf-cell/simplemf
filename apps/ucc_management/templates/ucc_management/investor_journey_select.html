@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}Select Investor Type - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background-color: rgba(255, 255, 255, 0.95);
+        padding: 3rem 2.5rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 700px;
+        margin: 2rem auto;
+    }
+
+    h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 0.75rem;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 2.5rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .journey-options {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .journey-option {
+        display: flex;
+        align-items: flex-start;
+        padding: 1.75rem;
+        border: 2px solid #ddd;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background-color: #fff;
+    }
+
+    .journey-option:hover {
+        border-color: #e94560;
+        background-color: #fff5f7;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(233, 69, 96, 0.15);
+    }
+
+    .journey-option.selected {
+        border-color: #e94560;
+        background: linear-gradient(135deg, rgba(233, 69, 96, 0.08), rgba(255, 107, 157, 0.08));
+        box-shadow: 0 8px 20px rgba(233, 69, 96, 0.2);
+    }
+
+    .journey-option input[type="radio"] {
+        margin-right: 1.25rem;
+        margin-top: 0.25rem;
+        cursor: pointer;
+        width: 20px;
+        height: 20px;
+        accent-color: #e94560;
+    }
+
+    .journey-details {
+        flex: 1;
+    }
+
+    .journey-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.75rem;
+    }
+
+    .journey-description {
+        font-size: 0.95rem;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 0.75rem;
+    }
+
+    .journey-features {
+        margin-top: 1rem;
+        font-size: 0.875rem;
+        color: #666;
+        padding-left: 1.25rem;
+    }
+
+    .journey-features li {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+
+    .error-list {
+        color: #dc3545;
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+        font-size: 0.9rem;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        text-align: left;
+    }
+
+    .error-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .error-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #e94560, #ff6b9d);
+        color: #fff;
+        border: none;
+        padding: 1rem 2rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+    }
+
+    .btn-primary:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+        background: linear-gradient(135deg, #999, #bbb);
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 2.5rem 2rem;
+            margin: 1.5rem 1rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .journey-option {
+            padding: 1.5rem;
+        }
+
+        .journey-title {
+            font-size: 1.1rem;
+        }
+
+        .journey-description {
+            font-size: 0.9rem;
+        }
+
+        .journey-features {
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            padding: 0.9rem 1.5rem;
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .form-container {
+            padding: 2rem 1.25rem;
+            margin: 1rem 0.5rem;
+            border-radius: 12px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .journey-option {
+            flex-direction: column;
+            padding: 1.25rem;
+        }
+
+        .journey-option input[type="radio"] {
+            margin-right: 0;
+            margin-bottom: 0.75rem;
+        }
+
+        .journey-title {
+            font-size: 1.05rem;
+        }
+
+        .journey-description {
+            font-size: 0.875rem;
+        }
+
+        .journey-features {
+            font-size: 0.8rem;
+            padding-left: 1rem;
+            margin-top: 0.75rem;
+        }
+
+        .journey-features li {
+            margin-bottom: 0.35rem;
+        }
+
+        .btn-primary {
+            padding: 0.85rem 1.25rem;
+            font-size: 0.95rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+    <div class="form-container">
+        <h1>Select Investor Type</h1>
+        <p class="subtitle">Choose the investor type that applies to the investor for whom you're creating the UCC</p>
+
+        <form method="post" id="journeyForm">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <ul class="error-list">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <div class="journey-options">
+                <label class="journey-option" for="id_investor_journey_0" data-value="INDIAN">
+                    <input type="radio" name="investor_journey" value="INDIAN" id="id_investor_journey_0">
+                    <div class="journey-details">
+                        <div class="journey-title">Indian Resident</div>
+                        <div class="journey-description">
+                            For Indian residents living in India with Indian bank accounts
+                        </div>
+                        <ul class="journey-features">
+                            <li>Tax Status: Individual (01)</li>
+                            <li>Bank Account Types: Savings, Current</li>
+                            <li>Communication Address: India</li>
+                            <li>Standard KYC requirements</li>
+                        </ul>
+                    </div>
+                </label>
+
+                <label class="journey-option" for="id_investor_journey_1" data-value="NRI">
+                    <input type="radio" name="investor_journey" value="NRI" id="id_investor_journey_1">
+                    <div class="journey-details">
+                        <div class="journey-title">Non-Resident Indian (NRI)</div>
+                        <div class="journey-description">
+                            For Indian citizens living abroad with NRE/NRO accounts
+                        </div>
+                        <ul class="journey-features">
+                            <li>Tax Status: NRE (21) or NRO (24)</li>
+                            <li>Bank Account Types: NRE, NRO</li>
+                            <li>Requires Overseas Address</li>
+                            <li>Additional NRI-specific documentation</li>
+                        </ul>
+                    </div>
+                </label>
+            </div>
+
+            {% if form.investor_journey.errors %}
+                <ul class="error-list">
+                    {% for error in form.investor_journey.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <button type="submit" class="btn-primary" id="submitBtn" disabled>Continue to UCC Creation</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const journeyOptions = document.querySelectorAll('.journey-option');
+    const submitBtn = document.getElementById('submitBtn');
+    const radioInputs = document.querySelectorAll('input[name="investor_journey"]');
+
+    // Handle option clicks
+    journeyOptions.forEach((option) => {
+        option.addEventListener('click', function(e) {
+            // If the click was not on the radio button itself, trigger the radio
+            if (e.target.tagName !== 'INPUT') {
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+                updateSelection();
+            }
+        });
+    });
+
+    // Handle radio button changes
+    radioInputs.forEach(radio => {
+        radio.addEventListener('change', updateSelection);
+    });
+
+    function updateSelection() {
+        // Update visual selection
+        journeyOptions.forEach((option, index) => {
+            if (radioInputs[index].checked) {
+                option.classList.add('selected');
+            } else {
+                option.classList.remove('selected');
+            }
+        });
+
+        // Enable/disable submit button
+        const anySelected = Array.from(radioInputs).some(radio => radio.checked);
+        submitBtn.disabled = !anySelected;
+    }
+
+    // Initialize on page load - check if any option was pre-selected
+    updateSelection();
+</script>
+{% endblock %}

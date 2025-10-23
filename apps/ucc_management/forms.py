@@ -1,5 +1,45 @@
 from django import forms
-from .models import UCC, Person, BankAccount, Depository, Nomination, GenderChoices, OccupationCodeChoices, KYCTypeChoices, NominationRelationChoices
+from .models import (UCC, Person, BankAccount, Depository, Nomination, Member,
+                     GenderChoices, OccupationCodeChoices, KYCTypeChoices,
+                     NominationRelationChoices, TaxStatusChoices, BankAccountTypeChoices)
+
+class MemberOnboardingForm(forms.ModelForm):
+    class Meta:
+        model = Member
+        fields = ['member_id', 'broker_code', 'subbr_code', 'subbr_arn', 'euin', 'euin_flag', 'partner_id']
+        labels = {
+            'member_id': 'Member ID',
+            'broker_code': 'Broker Code',
+            'subbr_code': 'Sub-Broker Code',
+            'subbr_arn': 'Sub-Broker ARN',
+            'euin': 'EUIN',
+            'euin_flag': 'EUIN Applicable?',
+            'partner_id': 'Partner ID',
+        }
+        widgets = {
+            'member_id': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Member ID'}),
+            'broker_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'subbr_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'subbr_arn': forms.TextInput(attrs={'class': 'form-control'}),
+            'euin': forms.TextInput(attrs={'class': 'form-control'}),
+            'euin_flag': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'partner_id': forms.TextInput(attrs={'class': 'form-control', 'value': 'SimpleMF', 'readonly': 'readonly'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['partner_id'].initial = 'SimpleMF'
+
+class InvestorJourneyForm(forms.Form):
+    JOURNEY_CHOICES = [
+        ('INDIAN', 'Indian Resident'),
+        ('NRI', 'Non-Resident Indian (NRI)'),
+    ]
+    investor_journey = forms.ChoiceField(
+        choices=JOURNEY_CHOICES,
+        widget=forms.RadioSelect(attrs={'class': 'journey-radio'}),
+        label="Select Investor Type"
+    )
 
 class UCCStep1Form(forms.ModelForm):
     def get_initial_for_field(self, field, field_name):
@@ -8,6 +48,7 @@ class UCCStep1Form(forms.ModelForm):
             return 'True' if getattr(self.instance, 'is_nomination_opted', False) else 'False'
         return super().get_initial_for_field(field, field_name)
     def __init__(self, *args, **kwargs):
+        self.is_nri = kwargs.pop('is_nri', False)
         instance = kwargs.get('instance')
         if instance is not None:
             # Convert Boolean to string for TypedChoiceField
@@ -16,6 +57,17 @@ class UCCStep1Form(forms.ModelForm):
             initial['is_nomination_opted'] = 'True' if instance.is_nomination_opted else 'False'
             kwargs['initial'] = initial
         super().__init__(*args, **kwargs)
+
+        # Filter tax_status based on investor journey
+        if self.is_nri:
+            self.fields['tax_status'].choices = [
+                (TaxStatusChoices.NRE, 'NRE'),
+                (TaxStatusChoices.NRO, 'NRO'),
+            ]
+        else:
+            self.fields['tax_status'].choices = [
+                (TaxStatusChoices.INDIVIDUAL, 'Individual'),
+            ]
     is_nomination_opted = forms.TypedChoiceField(
         coerce=lambda x: x == 'True',
         choices=((True, 'Yes'), (False, 'No')),
@@ -83,15 +135,26 @@ class HolderStep2Form(forms.Form):
 
     # Contact fields
     email_address = forms.EmailField(max_length=200, label="Email Address")
-    contact_number = forms.CharField(max_length=15, label="Contact Number", help_text="Format: +91XXXXXXXXXX")
+    contact_number = forms.CharField(max_length=15, label="Contact Number", help_text="Format: +91XXXXXXXXXX for Indian, with country code for NRI")
+    country_code = forms.CharField(max_length=5, initial='+91', label="Country Code", required=False)
 
-    # Address fields
+    # Address fields (Indian - Communication Address)
     address_line_1 = forms.CharField(max_length=120, label="Address Line 1")
     address_line_2 = forms.CharField(max_length=120, required=False, label="Address Line 2")
     address_line_3 = forms.CharField(max_length=120, required=False, label="Address Line 3")
     city = forms.CharField(max_length=50, label="City")
     state = forms.CharField(max_length=50, label="State")
     postalcode = forms.CharField(max_length=10, label="Postal Code")
+    country = forms.CharField(max_length=3, initial='IND', label="Country")
+
+    # Foreign Address fields (NRI only)
+    foreign_address_line_1 = forms.CharField(max_length=120, required=False, label="Overseas Address Line 1")
+    foreign_address_line_2 = forms.CharField(max_length=120, required=False, label="Overseas Address Line 2")
+    foreign_address_line_3 = forms.CharField(max_length=120, required=False, label="Overseas Address Line 3")
+    foreign_city = forms.CharField(max_length=50, required=False, label="Overseas City")
+    foreign_state = forms.CharField(max_length=50, required=False, label="Overseas State")
+    foreign_postalcode = forms.CharField(max_length=10, required=False, label="Overseas Postal Code")
+    foreign_country = forms.CharField(max_length=3, required=False, label="Overseas Country Code")
 
     # Holder fields
     occ_code = forms.ChoiceField(choices=[('', '---------')] + OccupationCodeChoices.choices, label="Occupation")
@@ -99,6 +162,25 @@ class HolderStep2Form(forms.Form):
 
     # Identifier field
     pan_number = forms.CharField(max_length=10, label="PAN Number")
+
+    def __init__(self, *args, **kwargs):
+        self.is_nri = kwargs.pop('is_nri', False)
+        super().__init__(*args, **kwargs)
+
+        if self.is_nri:
+            self.fields['foreign_address_line_1'].required = True
+            self.fields['foreign_city'].required = True
+            self.fields['foreign_state'].required = True
+            self.fields['foreign_postalcode'].required = True
+            self.fields['foreign_country'].required = True
+            self.fields['country_code'].required = True
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if self.is_nri:
+            if not cleaned_data.get('foreign_address_line_1'):
+                self.add_error('foreign_address_line_1', 'Overseas address is required for NRI investors')
+        return cleaned_data
 
 
 class BankAccountStep3Form(forms.ModelForm):
@@ -114,6 +196,23 @@ class BankAccountStep3Form(forms.ModelForm):
             'account_owner': 'Account Owner',
             'bank_name': 'Bank Name',
         }
+
+    def __init__(self, *args, **kwargs):
+        self.is_nri = kwargs.pop('is_nri', False)
+        super().__init__(*args, **kwargs)
+
+        if self.is_nri:
+            # Restrict account types to NRE/NRO for NRI investors
+            self.fields['bank_acc_type'].choices = [
+                ('NE', 'NRE account'),
+                ('NO', 'NRO account'),
+            ]
+        else:
+            # Indian investors can have SB/CB accounts
+            self.fields['bank_acc_type'].choices = [
+                ('SB', 'Savings account'),
+                ('CB', 'Current account'),
+            ]
 
 
 class DepositoryStep4Form(forms.ModelForm):

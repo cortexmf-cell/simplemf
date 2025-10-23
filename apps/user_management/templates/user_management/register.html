@@ -1,141 +1,291 @@
-{% extends 'base.html' %}
-{% block content %}
+{% extends "base.html" %}
+
+{% block title %}Create Account - SimpleMF{% endblock %}
+
+{% block extra_css %}
 <style>
-  body {
-    background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
-    min-height: 100vh;
-  }
-  .register-card {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
-    max-width: 420px;
-    margin: 3rem auto 0 auto;
-    padding: 2.5rem 2rem 2rem 2rem;
-    position: relative;
-    overflow: hidden;
-    transition: box-shadow 0.2s;
-  }
-  .register-card:hover {
-    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.22);
-  }
-  .register-logo {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 1.5rem;
-  }
-  .register-logo img {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-  h2 {
-    color: #2d3a4b;
-    text-align: center;
-    margin-bottom: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
-  .btn {
-    width: 100%;
-    margin-top: 1rem;
-    font-weight: 600;
-    font-size: 1.1rem;
-    padding: 0.7rem;
-    border-radius: 6px;
-  }
-  .error-list {
-    color: #dc3545;
-    margin-bottom: 1rem;
-    padding-left: 1.2em;
-  }
-  .form-label {
-    font-weight: 500;
-    color: #495057;
-  }
-  .form-control {
-    border-radius: 6px;
-    padding: 0.7rem;
-    font-size: 1rem;
-  }
-  .register-footer {
-    margin-top: 1.5rem;
-    text-align: center;
-    color: #6c757d;
-  }
-  .register-footer a {
-    color: #007bff;
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .register-footer a:hover {
-    text-decoration: underline;
-  }
+    .register-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh;
+        padding: 2rem 0;
+    }
+
+    .register-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        max-width: 480px;
+        width: 100%;
+        padding: 3rem 2.5rem;
+        position: relative;
+    }
+
+    .register-logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .register-logo img {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
+    }
+
+    h2 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-weight: 700;
+        font-size: 2rem;
+        letter-spacing: -0.5px;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.85rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #fff;
+        color: #333;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #e94560;
+        box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+    }
+
+    .btn {
+        width: 100%;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: #fff;
+        border: none;
+        padding: 1rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 0.5rem;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    .error-list {
+        color: #dc3545;
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+        font-size: 0.9rem;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+    }
+
+    .error-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .error-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    .register-footer {
+        margin-top: 2rem;
+        text-align: center;
+        color: #666;
+        font-size: 0.95rem;
+    }
+
+    .register-footer a {
+        color: #e94560;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .register-footer a:hover {
+        color: #ff6b9d;
+        text-decoration: underline;
+    }
+
+    .demo-note {
+        background-color: #e7f3ff;
+        border-left: 4px solid #17a2b8;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        color: #333;
+    }
+
+    .demo-note strong {
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .register-container {
+            padding: 1.5rem 1rem;
+        }
+
+        .register-card {
+            padding: 2.5rem 2rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .register-card {
+            padding: 2rem 1.5rem;
+            border-radius: 12px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .register-logo img {
+            width: 56px;
+            height: 56px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            padding: 0.9rem;
+            font-size: 1rem;
+        }
+    }
 </style>
-<div class="register-card">
-  <a href="/" style="position:absolute;left:1.5rem;top:1.5rem;z-index:2;" title="Home">
-    <img src="https://cdn-icons-png.flaticon.com/512/25/25694.png" alt="Home" style="width:32px;height:32px;">
-  </a>
-  <div class="register-logo">
-    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Register">
-  </div>
-  <h2>Create Account</h2>
-  {% if form.non_field_errors %}
-    <ul class="error-list">
-      {% for error in form.non_field_errors %}
-        <li>{{ error }}</li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-  {% if form.errors %}
-    <ul class="error-list">
-      {% for field, errors in form.errors.items %}
-        {% for error in errors %}
-          <li>{{ field|title }}: {{ error }}</li>
-        {% endfor %}
-      {% endfor %}
-    </ul>
-  {% endif %}
-  <form method="post" autocomplete="on">
-    {% csrf_token %}
-    <div class="mb-3">
-      <label for="id_email" class="form-label">Email</label>
-      <input type="email" name="email" maxlength="254" required class="form-control" id="id_email" placeholder="Enter your email">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-logo">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Register">
+            </div>
+            <h2>Create Account</h2>
+
+            <div class="demo-note">
+                <strong>Demo Mode:</strong>
+                Form fields are auto-filled with demo data for testing purposes.
+            </div>
+
+            {% if form.non_field_errors %}
+                <ul class="error-list">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if form.errors %}
+                <ul class="error-list">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li>{{ field|title }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="post" autocomplete="on">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_email" class="form-label">Email</label>
+                    <input type="email" name="email" maxlength="254" required
+                           class="form-control" id="id_email"
+                           placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="id_mobile" class="form-label">Mobile</label>
+                    <input type="text" name="mobile" maxlength="15" required
+                           class="form-control" id="id_mobile"
+                           placeholder="Enter your mobile number">
+                </div>
+                <div class="form-group">
+                    <label for="id_username" class="form-label">Username</label>
+                    <input type="text" name="username" maxlength="150" required
+                           class="form-control" id="id_username"
+                           placeholder="Choose a username">
+                </div>
+                <div class="form-group">
+                    <label for="id_password1" class="form-label">Password</label>
+                    <input type="password" name="password1" required
+                           class="form-control" id="id_password1"
+                           placeholder="Enter a password">
+                </div>
+                <div class="form-group">
+                    <label for="id_password2" class="form-label">Confirm Password</label>
+                    <input type="password" name="password2" required
+                           class="form-control" id="id_password2"
+                           placeholder="Confirm your password">
+                </div>
+                <button type="submit" class="btn">Register</button>
+            </form>
+
+            <div class="register-footer">
+                Already have an account? <a href="{% url 'user_management:login' %}">Login</a>
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-      <label for="id_mobile" class="form-label">Mobile</label>
-      <input type="text" name="mobile" maxlength="15" required class="form-control" id="id_mobile" placeholder="Enter your mobile number">
-    </div>
-    <div class="mb-3">
-      <label for="id_username" class="form-label">Username</label>
-      <input type="text" name="username" maxlength="150" required class="form-control" id="id_username" placeholder="Choose a username">
-    </div>
-    <div class="mb-3">
-      <label for="id_password1" class="form-label">Password</label>
-      <input type="password" name="password1" required class="form-control" id="id_password1" placeholder="Enter a password">
-    </div>
-    <div class="mb-3">
-      <label for="id_password2" class="form-label">Confirm Password</label>
-      <input type="password" name="password2" required class="form-control" id="id_password2" placeholder="Confirm your password">
-    </div>
-    <button type="submit" class="btn btn-success">Register</button>
-  </form>
-  <script>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
     // Auto-fill registration form fields with demo data
     document.addEventListener('DOMContentLoaded', function() {
-      function randomInt(n) { return Math.floor(Math.random() * n) + 1; }
-      var suffix = Date.now().toString().slice(-4) + randomInt(99);
-      document.getElementById('id_email').value = 'demo' + suffix + '@example.com';
-      document.getElementById('id_mobile').value = '9000000' + suffix;
-      document.getElementById('id_username').value = 'demo_user' + suffix;
-      document.getElementById('id_password1').value = 'Demo@1234';
-      document.getElementById('id_password2').value = 'Demo@1234';
+        function randomInt(n) { return Math.floor(Math.random() * n) + 1; }
+        var suffix = Date.now().toString().slice(-4) + randomInt(99);
+        document.getElementById('id_email').value = 'demo' + suffix + '@example.com';
+        document.getElementById('id_mobile').value = '9000000' + suffix;
+        document.getElementById('id_username').value = 'demo_user' + suffix;
+        document.getElementById('id_password1').value = 'Demo@1234';
+        document.getElementById('id_password2').value = 'Demo@1234';
     });
-  </script>
-  <div class="register-footer">
-    Already have an account? <a href="{% url 'user_management:login' %}">Login</a>
-  </div>
-</div>
+</script>
 {% endblock %}

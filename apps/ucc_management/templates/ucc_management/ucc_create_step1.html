@@ -1,101 +1,254 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create UCC - Step 1: Account Details</title>
-    <style>
-        .reset-btn {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            background: #dc3545;
-            color: #fff;
-            border: 1px solid #dc3545;
-            border-radius: 4px;
-            padding: 0.5rem 1rem;
-            font-size: 0.95rem;
-            text-decoration: none;
-            font-weight: 500;
-            transition: background 0.2s, color 0.2s;
-            z-index: 10;
-        }
-        .reset-btn:hover {
-            background: #a71d2a;
-            color: #fff;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 2rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+{% extends "base.html" %}
+
+{% block title %}Step 1: Account Details - Create UCC - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* UCC Form Shared Styles */
+    .form-container {
+        background-color: rgba(255, 255, 255, 0.95);
+        padding: 2.5rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 900px;
+        margin: 2rem auto;
+        position: relative;
+    }
+
+    .reset-btn {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        background: #dc3545;
+        color: #fff;
+        border: 1px solid #dc3545;
+        border-radius: 8px;
+        padding: 0.6rem 1.25rem;
+        font-size: 0.9rem;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+
+    .reset-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+
+    h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+        font-weight: 700;
+        padding-top: 1rem;
+    }
+
+    .step-indicator {
+        text-align: center;
+        color: #666;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.85rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #fff;
+        color: #333;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #e94560;
+        box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+    }
+
+    .form-group input[type="checkbox"],
+    .form-group input[type="radio"] {
+        width: auto;
+        margin-right: 0.5rem;
+        cursor: pointer;
+        accent-color: #e94560;
+    }
+
+    .form-group-checkbox,
+    .form-group-radio {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .form-group-checkbox label,
+    .form-group-radio label {
+        margin-bottom: 0;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .error-list {
+        color: #dc3545;
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+        font-size: 0.9rem;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+    }
+
+    .error-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .error-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    .btn {
+        background: linear-gradient(135deg, #e94560, #ff6b9d);
+        color: #fff;
+        border: none;
+        padding: 1rem 2rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 1.5rem;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    small {
+        display: block;
+        color: #666;
+        font-size: 0.85rem;
+        margin-top: 0.35rem;
+        line-height: 1.4;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
         .form-container {
-            background-color: #ffffff;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 600px;
+            padding: 2rem 1.5rem;
+            margin: 1.5rem 1rem;
         }
-        h1 {
-            color: #333;
+
+        .reset-btn {
+            position: static;
+            display: block;
+            width: 100%;
             text-align: center;
             margin-bottom: 1.5rem;
         }
+
+        h1 {
+            font-size: 1.75rem;
+            padding-top: 0;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
         .form-group {
             margin-bottom: 1rem;
         }
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: #555;
-            font-weight: 600;
-        }
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        .form-group input[type="checkbox"] {
-            width: auto;
-            margin-right: 0.5rem;
-        }
-        .form-group-checkbox {
-            display: flex;
-            align-items: center;
-        }
+
         .btn {
-            display: inline-block;
-            font-weight: 600;
-            color: #fff;
-            text-align: center;
-            cursor: pointer;
-            background-color: #28a745;
-            border: 1px solid #28a745;
-            padding: 0.75rem 1.25rem;
+            padding: 0.9rem 1.5rem;
             font-size: 1rem;
-            border-radius: 0.25rem;
-            width: 100%;
-            margin-top: 1rem;
-            transition: background 0.2s;
         }
-        .btn:hover {
-            background-color: #218838;
+    }
+
+    @media (max-width: 480px) {
+        .form-container {
+            padding: 1.5rem 1rem;
+            margin: 1rem 0.5rem;
+            border-radius: 12px;
         }
-    </style>
-</head>
-<body>
+
+        h1 {
+            font-size: 1.5rem;
+        }
+
+        .step-indicator {
+            font-size: 0.875rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            font-size: 0.95rem;
+            padding: 0.7rem;
+        }
+
+        .btn {
+            padding: 0.85rem 1.25rem;
+            font-size: 0.95rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
     <div class="form-container">
         <a href="{% url 'ucc_start_new' %}" class="reset-btn">Reset Data</a>
         <h1>Step 1: Basic Account Details</h1>
+        <p class="step-indicator">Step 1 of 6</p>
 
         {% if form.non_field_errors %}
             <ul class="error-list">
@@ -105,7 +258,7 @@
             </ul>
         {% endif %}
         {% if form.errors %}
-             <ul class="error-list">
+            <ul class="error-list">
                 {% for field, errors in form.errors.items %}
                     {% for error in errors %}
                         <li>{{ field|title }}: {{ error }}</li>
@@ -116,40 +269,53 @@
 
         <form method="post">
             {% csrf_token %}
-            
-            {% for field in form %}
-                {% if field.name == 'nomination_auth_mode' %}
-                    <div class="form-group" id="nomination_auth_mode_group" style="display: none;">
-                        <label>{{ field.label }}</label>
-                        <div>
-                            {% for radio in field %}
-                                {% if radio.choice_label != '---------' %}
-                                    <label style="margin-right: 1.5em;">
-                                        {{ radio.tag }} {{ radio.choice_label }}
-                                    </label>
-                                {% endif %}
-                            {% endfor %}
+
+            <div class="form-grid">
+                {% for field in form %}
+                    {% if field.name == 'nomination_auth_mode' %}
+                        <div class="form-group full-width" id="nomination_auth_mode_group" style="display: none;">
+                            <label>{{ field.label }}</label>
+                            <div class="form-group-radio">
+                                {% for radio in field %}
+                                    {% if radio.choice_label != '---------' %}
+                                        <label>
+                                            {{ radio.tag }} {{ radio.choice_label }}
+                                        </label>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
                         </div>
-                    </div>
-                {% else %}
-                    <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}form-group-checkbox{% endif %}">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.help_text %}
-                            <small style="color: #6c757d;">{{ field.help_text }}</small>
-                        {% endif %}
-                    </div>
-                {% endif %}
-            {% endfor %}
+                    {% else %}
+                        <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}full-width{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.field.widget.input_type == 'checkbox' %}
+                                <div class="form-group-checkbox">
+                                    {{ field }}
+                                </div>
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
             <button type="submit" class="btn">Next: Add Holder Information</button>
         </form>
     </div>
+</div>
+{% endblock %}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const nominationOptedRadios = document.querySelectorAll('input[name="is_nomination_opted"]');
-            const nominationAuthGroup = document.getElementById('nomination_auth_mode_group');
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const nominationOptedRadios = document.querySelectorAll('input[name="is_nomination_opted"]');
+        const nominationAuthGroup = document.getElementById('nomination_auth_mode_group');
 
+        if (nominationAuthGroup && nominationOptedRadios.length > 0) {
             function toggleNominationAuth(isOpted) {
                 if (isOpted) {
                     nominationAuthGroup.style.display = 'block';
@@ -170,7 +336,7 @@
                     toggleNominationAuth(this.value === 'True');
                 });
             });
-        });
-    </script>
-</body>
-</html>
+        }
+    });
+</script>
+{% endblock %}

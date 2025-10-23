@@ -1,0 +1,176 @@
+Field Path	Field Name	Individual Indian (Tax Code 01)	NRI (Tax Codes 21-NRE, 24-NRO)	Data Type	Length/Limit	Validation Rules	Allowed Values	Final Comments Comments
+ROOT LEVEL FIELDS								
+	tax_status	1	21/24	Enum	-	Mandatory	01=Individual, 21=NRE, 24=NRO	
+	tax_code	1	21/24	Enum	-	Auto-generated from tax_status	Same as tax_status	
+	holding_nature	SI/JO/AS	SI/JO/AS	Enum	-	Mandatory if >1 holder	SI=Single, JO=Joint, AS=Anyone or Survivor	
+	rdmp_idcw_pay_mode	01-May	01-May	Enum	-	Mandatory	01=Cheque, 02=Direct Credit, 03=ECS, 04=NEFT, 05=RTGS	Keep 02 default
+	is_client_physical	true/false	true/false	Boolean	-	Optional	true/false	should be bounded with member code
+	is_client_demat	true/false	true/false	Boolean	-	Optional	true/false	should be bounded with member code
+	is_nomination_opted	true/false	true/false	Boolean	-	Optional	true/false	default opted out
+	nomination_auth_mode	W/E/O	W/E/O	Enum	-	If nomination opted	W=Wet Signature, E=ESign, O=OTP	default OTP
+	nominee_soa	Y/N	Y/N	Enum	-	If nomination opted	Y=Yes, N=No	pending Auth rules would depend on what?
+	ucc_status	ACTIVE	ACTIVE	Enum	-	System generated	ACTIVE/INACTIVE/SUSPENDED/PENDING_AUTH	ok
+	comm_mode	P/M/E	P/M/E	Enum	-	Mandatory	P=Physical, M=Mobile, E=Email	bounded to member
+	onboarding	Z/P	Z/P	Enum	-	Mandatory	Z=Paperless, P=Paper	Keep Z default
+	parent_client_code	null/blank	null/blank	String	-	Optional	Parent UCC if applicable	keep null \/ blank as fixed in each request
+MEMBER OBJECT								
+member	member_id	Required	Required	String	20	Mandatory	Platform assigned member code	ok bounded to member
+member	subbr_code	Optional	Optional	String	15	Optional	Sub broker code	bounded to member code and login
+member	subbr_arn	Optional	Optional	String	20	Optional	Sub broker ARN	bounded to member and login
+member	euin	Optional	Optional	String	20	Conditional	EUIN number	keep blank by default
+member	euin_flag	Y/N	Y/N	String	1	Conditional	Y=Yes, N=No	ok bounded to member
+member	partner_id	Optional	Optional	String	-	Conditional	Partner code	fixed as SimpleMF
+INVESTOR OBJECT								
+investor	client_code	Required	Required	String	-	Mandatory	UCC code	Pan looking 20 digit Alphanumeric with NO PII yet informative logic based
+HOLDER OBJECT (Array - Max 3)								
+holder[0]	holder_rank	1	1	Enum	-	Mandatory	1=Primary, 2=Second, 3=Third, -1=Guardian	Only 1 Applicable and -1 for gaudian is applicable based on major minor
+holder[0]	occ_code	Required	Required	Enum	-	Mandatory	01=Business, 02=Service, 03=Professional, 04=Agriculturist, 05=Retired, 06=Housewife, 07=Student, 08=Others, 09=Doctor, 41=Private Sector, 42=Public Sector, 43=Forex Dealer, 44=Government Service, 99=Unknown	User choice
+holder[0]	auth_mode	M/E/B	M/E/B	Enum	-	Mandatory	M=Mobile, E=Email, B=Both	Keep B default, bounded to member
+holder[0]	is_pan_exempt	FALSE	FALSE	Boolean	-	Mandatory	false (PAN required)	ok
+holder[0]	pan_exempt_category	null	null	Enum	-	Not applicable	-	Bounded to member
+holder[0]	kyc_type	K/C/B/E	K/C	Enum	-	Mandatory	K=KRA Compliant, C=CKYC, B=Biometric, E=Aadhaar EKYC	"Keep K by default
+Bounded to  member"
+holder[0]	ckyc_number	Optional	Optional	String	-	If kyc_type=C	Numeric only	Keep blank or null
+HOLDER.PERSON OBJECT								
+holder[0].person	first_name	Required	Required	String	2-70 combined	Mandatory	Alphanumeric with spaces	User input
+holder[0].person	middle_name	Optional	Optional	String	2-70 combined	Optional	Alphanumeric with spaces	User Input
+holder[0].person	last_name	Optional	Optional	String	2-70 combined	Optional	Alphanumeric with spaces	User Input
+holder[0].person	dob	Required	Required	String	-	Mandatory	YYYY-MM-DD format, age >18	 user input
+holder[0].person	gender	M/F/O	M/F/O	Enum	-	Mandatory	M=Male, F=Female, O=Other	user input
+HOLDER.IDENTIFIER OBJECT (Array)								
+holder[0].identifier[0]	identifier_type	pan	pan	Enum	-	Mandatory	pan/passport/driving_licence/aadhaar/pan_exempt_ref_no/nomination_form/wet_signature/aadhaar_esign/supporting_document	default pan
+holder[0].identifier[0]	identifier_number	Required	Required	String	10 for PAN	Mandatory	Valid PAN format AAAAA9999A	user input pan  number
+holder[0].identifier[0]	issue_date	Optional	Optional	String	-	Optional	YYYY-MM-DD format	blanl
+holder[0].identifier[0]	expiry_date	Optional	Optional	String	-	Optional	YYYY-MM-DD format	blank
+holder[0].identifier[0]	file_name	Optional	Optional	String	-	Optional	Document file name	ucc_encrypted(pan)
+holder[0].identifier[0]	file_size	Optional	Optional	Integer	10240	Optional	File size in bytes	auto calculate, reduce to <20KB
+holder[0].identifier[0]	file_blob	Optional	Optional	String	-	Optional	Base64 encoded file	autogenerate
+HOLDER.CONTACT OBJECT (Array)								
+holder[0].contact[0]	contact_number	Required	Required	String	-	Conditional mandatory	10 digit mobile number	user input
+holder[0].contact[0]	extension	Optional	Optional	String	-	If landline	Extension number	ok
+holder[0].contact[0]	country_code	91	Required	String	-	Conditional mandatory	+91 for India, country code for NRI	+91 by defulat user input for NRI
+holder[0].contact[0]	whose_contact_number	SE/SP/DC/DS/DP/GD	SE/SP/DC/DS/DP/GD	Enum	-	Conditional mandatory	SE=Self, SP=Spouse, DC=Dependent Children, DS=Dependent Siblings, DP=Dependent Parents, GD=Guardian	user input, default self
+holder[0].contact[0]	email_address	Required	Required	String	10-200	Mandatory	Valid email format	user input
+holder[0].contact[0]	whose_email_address	SE/SP/DC/DS/DP/GD	SE/SP/DC/DS/DP/GD	Enum	-	Conditional mandatory	Same as whose_contact_number	user input, default self
+holder[0].contact[0]	contact_type	RE/OF/PR/OT	RE/OF/PR/OT	Enum	-	Mandatory	RE=Residential, OF=Office, PR=Primary, OT=Other	PR by default, user input
+holder[0].contact[0]	fax_no	Optional	Optional	String	-	If contact_type=RE/OF	Fax number	blank
+HOLDER.NOMINATION OBJECT (Array - Max 5)								
+holder[0].nomination[0]	nomination_percent	1-100	1-100	String	-	Conditional mandatory	Total must equal 100	user input
+holder[0].nomination[0]	nomination_relation	Jan-22	Jan-22	Enum	-	Mandatory	1=Aunt, 2=Brother, 3=Daughter... 22=Others	user input
+holder[0].nomination[0]	is_pan_exempt	FALSE	FALSE	Boolean	-	Mandatory	Always false	ok
+holder[0].nomination[0]	is_minor	true/false	true/false	Boolean	-	Optional	true/false	user input/auto calculate
+HOLDER.NOMINATION.PERSON OBJECT								
+holder[0].nomination[0].person	first_name	Required	Required	String	2-70 combined	Mandatory	Nominee name	user input if opted
+holder[0].nomination[0].person	middle_name	Optional	Optional	String	2-70 combined	Optional	Nominee middle name	user input if opted
+holder[0].nomination[0].person	last_name	Optional	Optional	String	2-70 combined	Optional	Nominee last name	user input if opted
+holder[0].nomination[0].person	dob	Optional	Optional	String	-	Optional	YYYY-MM-DD format	user input if opted
+holder[0].nomination[0].person	gender	Optional	Optional	Enum	-	Optional	M/F/O	user input if opted
+HOLDER.NOMINATION.ADDR OBJECT								
+holder[0].nomination[0].addr	address_line_1	Required	Required	String	10-120	Mandatory	Address line 1	Same as holder default user input if opted
+holder[0].nomination[0].addr	address_line_2	Optional	Optional	String	10-120	Optional	Address line 2	Same as holder default user input if opted
+holder[0].nomination[0].addr	address_line_3	Optional	Optional	String	10-120	Optional	Address line 3	Same as holder default user input if opted
+holder[0].nomination[0].addr	city	Required	Required	String	-	Mandatory	City name	Same as holder default user input if opted
+holder[0].nomination[0].addr	state	Required	Required	String	-	Mandatory	State name	Same as holder default user input if opted
+holder[0].nomination[0].addr	country	IND	Required	String	-	Mandatory	3-digit country code	Same as holder default user input if opted
+holder[0].nomination[0].addr	postalcode	Required	Required	String	-	Mandatory	Pin/postal code	Same as holder default user input if opted
+HOLDER.NOMINATION.CONTACT OBJECT								
+holder[0].nomination[0].contact	contact_number	Optional	Optional	String	-	Optional	Contact number	Same as holder default user input if opted
+holder[0].nomination[0].contact	email_address	Optional	Optional	String	10-200	Optional	Email address	Same as holder default user input if opted
+holder[0].nomination[0].contact	contact_type	RE/OF/PR/OT	RE/OF/PR/OT	Enum	-	Optional	Contact type	Same as holder default user input if opted
+HOLDER.NOMINATION.GUARDIAN OBJECT (If nominee is minor)								
+holder[0].nomination[0].guardian	first_name	Required if minor	Required if minor	String	2-70 combined	Conditional	Guardian name	ok
+holder[0].nomination[0].guardian	middle_name	Optional	Optional	String	2-70 combined	Optional	Guardian middle name	ok
+holder[0].nomination[0].guardian	last_name	Optional	Optional	String	2-70 combined	Optional	Guardian last name	ok
+holder[0].nomination[0].guardian	dob	Required if minor	Required if minor	String	-	Conditional	Guardian DOB	ok
+holder[0].nomination[0].guardian	is_pan_exempt	FALSE	FALSE	Boolean	-	Mandatory	Always false	ok
+BANK_ACCOUNT OBJECT (Array - Max 5)								
+bank_account[0]	ifsc_code	Required	Required	String	11	Mandatory	Valid IFSC format	user input
+bank_account[0]	bank_acc_num	Required	Required	String	Sep-20	Mandatory	Account number with leading zeros	user input
+bank_account[0]	bank_acc_type	SB/CB	NE/NO	Enum	-	Mandatory	SB=Savings, CB=Current, NE=NRE, NO=NRO	user input
+bank_account[0]	bank_acc_owner	SELF/GUARDIAN	SELF/GUARDIAN	Enum	-	Conditional	SELF=Self, GUARDIAN=Guardian	self default
+bank_account[0]	bank_name	null	null	String	-	Response only	Not to be passed in request	default picked as holder complete name
+BANK_ACCOUNT.IDENTIFIER OBJECT								
+bank_account[0].identifier[0]	identifier_type	cancel_cheque/bank_statement	cancel_cheque/bank_statement	Enum	-	Optional	cancel_cheque/bank_statement/bank_log	blank
+bank_account[0].identifier[0]	identifier_number	Optional	Optional	String	-	Optional	Document number	blank
+bank_account[0].identifier[0]	file_name	Optional	Optional	String	-	Optional	File name	blank
+bank_account[0].identifier[0]	file_size	Optional	Optional	Integer	10240	Optional	File size	blank
+bank_account[0].identifier[0]	file_blob	Optional	Optional	String	-	Optional	Base64 file	blank
+DEPOSITORY OBJECT (Array - Max 5)								
+depository[0]	depository_code	NSDL/CDSL	NSDL/CDSL	Enum	-	Optional	NSDL=NSDL, CDSL=CDSL	only in case of member demat allowed
+depository[0]	dp_id	Required if provided	Required if provided	String	8	Conditional	8-character DP ID	only in case of member demat allowed
+depository[0]	client_id	Required if provided	Required if provided	String	8	Conditional	8-character Client ID	only in case of member demat allowed
+depository[0]	cmbp_id	Required for CDSL	Required for CDSL	String	8	Conditional	Clearing Member BP ID	only in case of member demat allowed
+depository[0]	bank_account	Required if provided	Required if provided	String	-	Conditional	Linked bank account number	default bank acoount, user input
+depository[0]	account_owner	SELF/GUARDIAN	SELF/GUARDIAN	Enum	-	Conditional	Account owner	auto calculate
+depository[0]	is_default	true/false	true/false	Boolean	-	Conditional	Default account flag	user input
+DEPOSITORY.IDENTIFIER OBJECT								
+depository[0].identifier[0]	identifier_type	cml_copy	cml_copy	Enum	-	Optional	cml_copy	blank
+depository[0].identifier[0]	file_name	Optional	Optional	String	-	Optional	CML copy file name	blank
+depository[0].identifier[0]	file_blob	Optional	Optional	String	-	Optional	Base64 file	blank
+COMM_ADDR OBJECT								
+comm_addr	address_line_1	Required	Required	String	10-120	Mandatory	Address line 1	user input/ default
+comm_addr	address_line_2	Optional	Optional	String	10-120	Optional	Address line 2	user input/ default
+comm_addr	address_line_3	Optional	Optional	String	10-120	Optional	Address line 3	user input/ default
+comm_addr	city	Required	Required	String	-	Mandatory	City	user input/ default
+comm_addr	state	Required	Required	String	-	Mandatory	State	user input/ default
+comm_addr	country	IND	IND	String	-	Mandatory	Country	user input/ default
+comm_addr	postalcode	Required	Required	String	-	Mandatory	Pincode	user input/ default
+FOREIGN_ADDR OBJECT (Array)								
+foreign_addr[0]	address_line_1	Not Required	Required	String	10-120	Conditional	Overseas address line 1	user input/ default
+foreign_addr[0]	address_line_2	Not Required	Optional	String	10-120	Optional	Overseas address line 2	user input/ default
+foreign_addr[0]	address_line_3	Not Required	Optional	String	10-120	Optional	Overseas address line 3	user input/ default
+foreign_addr[0]	city	Not Required	Required	String	-	Conditional	Overseas city	user input/ default
+foreign_addr[0]	state	Not Required	Required	String	-	Conditional	Overseas state	user input/ default
+foreign_addr[0]	country	Not Required	Required	String	-	Conditional	3-digit country code	user input/ default
+foreign_addr[0]	postalcode	Not Required	Required	String	-	Conditional	Overseas postal code	user input/ default
+FATCA OBJECT (Array)								
+fatca[0]	holder_rank	01-Mar	01-Mar	Integer	-	Mandatory	Holder rank	auto calculate
+fatca[0]	place_of_birth	Required	Required	String	Feb-60	Mandatory	Place of birth	auto calculate
+fatca[0]	country_of_birth	IND	Foreign country	String	-	Mandatory	Country of birth	auto calculate
+fatca[0]	client_name	Required	Required	String	-	Mandatory	Name matching holder	auto calculate
+fatca[0]	investor_type	Individual	Individual	String	-	Mandatory	Individual/Non-Individual	auto calculate
+fatca[0]	dob	Required	Required	String	-	Mandatory	Date of birth	auto calculate
+fatca[0]	father_name	Optional	Optional	String	Feb-70	Optional	Father's name	auto calculate
+fatca[0]	spouse_name	Optional	Optional	String	Feb-70	Optional	Spouse's name	auto calculate
+fatca[0]	address_type	Required	Required	Enum	-	Mandatory	Address type	auto calculate
+fatca[0]	occ_code	Same as holder	Same as holder	Enum	-	Mandatory	Occupation code	auto calculate/user input
+fatca[0]	occ_type	Required	Required	Enum	-	Mandatory	Occupation type	auto calculate/user input
+fatca[0]	tax_status	1	21/24	Enum	-	Mandatory	Tax status	auto calculate/user input
+fatca[0]	exemption_code	Not applicable	Not applicable	Enum	-	For non-individuals	Not applicable	auto calculate/user input
+fatca[0]	corporate_service_sector	Required	Required	Enum	-	Mandatory	1=Foreign Exchange, 2=Gaming, 3=Money Laundering, 4=Not Applicable	auto calculate/user input
+fatca[0]	wealth_source	Required	Required	Enum	-	Mandatory	1=Salary, 2=Business Income, 3=Gift, 4=Ancestral Property, 5=Rental Income, 6=Prize Money, 7=Royalty, 8=Others	auto calculate/user input
+fatca[0]	income_slab	Required	Required	Enum	-	Mandatory	31=Below 1 Lakh, 32=>1<=5 Lacs, 33=>5<=10 Lacs, 34=>10<=25 Lacs, 35=>25 Lacs<=1 Crore, 36=Above 1 Crore	auto calculate/user input
+fatca[0]	net_worth	Required	Required	Integer	Mar-20	Mandatory	Net worth amount	auto calculate/user input
+fatca[0]	date_of_net_worth	Required	Required	String	-	Mandatory	Date of net worth calculation	auto calculate/user input
+fatca[0]	politically_exposed	Y/N/R	Y/N/R	Enum	-	Mandatory	Y=Yes, N=No, R=Relative	auto calculate/user input
+fatca[0]	is_self_declared	true/false	true/false	Boolean	-	Conditional	Self declaration flag	auto calculate/user input
+fatca[0]	data_source	P/E	P/E	Enum	-	Mandatory	P=Physical, E=Electronic	auto calculate/user input
+fatca[0]	log_name	Optional	Optional	String	-	If data_source=E	IP address and timestamp	auto calculate/user input
+FATCA.TAX_RESIDENCY OBJECT (Array - Max 5)								
+fatca[0].tax_residency[0]	country	IND	Multiple allowed	String	-	Mandatory	Country code	auto calculate/user input
+fatca[0].tax_residency[0]	tax_id_no	Required	Required	String	Oct-50	Mandatory	Tax ID number	auto calculate/user input
+fatca[0].tax_residency[0]	tax_id_type	Required	Required	String	-	Mandatory	Tax ID type	auto calculate/user input
+FATCA.IDENTIFIER OBJECT								
+fatca[0].identifier	identifier_type	pan	pan	Enum	-	Mandatory	pan/pan_exempt_ref_no	auto calculate/user input
+fatca[0].identifier	identifier_number	Required	Required	String	10	Mandatory	PAN number	auto calculate/user input
+FATCA.UBO OBJECT (For non-individuals only)								
+fatca[0].ubo	is_ubo_applicable	Not applicable	Not applicable	Boolean	-	For non-individuals	Not applicable for individuals	ok
+fatca[0].ubo	ubo_count	Not applicable	Not applicable	Integer	-	For non-individuals	Not applicable for individuals	ok
+FATCA.NPO OBJECT (For non-individuals only)								
+fatca[0].npo	npo_form	Not applicable	Not applicable	Boolean	-	For non-individuals	Not applicable for individuals	ok
+fatca[0].npo	npo_dcl	Not applicable	Not applicable	Boolean	-	For non-individuals	Not applicable for individuals	ok
+fatca[0].npo	npo_rg_no	Not applicable	Not applicable	String	-	For non-individuals	Not applicable for individuals	ok
+FATCA Non-Individual Fields (Not applicable for Individual/NRI)								
+fatca[0]	ffi_drnfe	Not applicable	Not applicable	Enum	-	For non-individuals	FFI/DRNFE	ok
+fatca[0]	is_giin_avail	Not applicable	Not applicable	Enum	-	For non-individuals	AF/NR/NO	ok
+fatca[0]	giin_no	Not applicable	Not applicable	String	19	For non-individuals	GIIN number	ok
+fatca[0]	spr_name	Not applicable	Not applicable	String	Feb-70	For non-individuals	Sponsor name	ok
+fatca[0]	nfe_category	Not applicable	Not applicable	Enum	-	For non-individuals	L/RL/A/P/NA	ok
+fatca[0]	nfe_sub_category	Not applicable	Not applicable	Enum	-	For non-individuals	Sub category	ok
+fatca[0]	nature_of_business	Not applicable	Not applicable	String	Feb-70	For non-individuals	Business nature	ok
+fatca[0]	nature_of_relation	Not applicable	Not applicable	Enum	-	For non-individuals	Relation nature	ok
+STATUS OBJECTS (Response only)								
+ucc_status_obj	holders	Response only	Response only	Object	-	System generated	Holder status	
+ucc_status_obj	bank_account	Response only	Response only	Object	-	System generated	Bank verification status	
+ucc_status_obj	depository	Response only	Response only	Object	-	System generated	Demat verification status	
+ucc_status_obj	transaction_ready	Response only	Response only	Object	-	System generated	Transaction readiness	
