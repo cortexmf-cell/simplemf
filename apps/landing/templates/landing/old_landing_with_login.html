@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Legacy Landing - Login{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Legacy Landing</h1>
+    <p>This is the legacy landing page retained for backward compatibility. You can log in from here.</p>
+
+    {% comment %} If your project has a named login URL, replace 'user_management:login' accordingly. {% endcomment %}
+    <p>
+        <a class="btn" href="{% url 'user_management:login' %}">Login</a>
+        <a class="btn" href="{% url 'members_app:entry' %}">Choose new onboarding</a>
+    </p>
+</div>
+{% endblock %}
+

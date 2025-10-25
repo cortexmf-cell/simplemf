@@ -1,113 +1,344 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create UCC - Step 5: Nomination</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 2rem; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
-        .form-container { background-color: #ffffff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); width: 100%; max-width: 900px; }
-        h1 { color: #333; text-align: center; margin-bottom: 1.5rem; }
-        .formset-container { margin-bottom: 1.5rem; }
-        .form-instance { border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .form-group { margin-bottom: 1rem; }
-        .form-group.full-width { grid-column: 1 / -1; }
-        .form-group label { display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600; }
-        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .guardian-fields { display: none; border-top: 1px dashed #ccc; margin-top: 1rem; padding-top: 1rem; grid-column: 1 / -1; }
-        .btn, .add-row-btn { display: inline-block; font-weight: 600; color: #fff; text-align: center; cursor: pointer; border: 1px solid; padding: 0.75rem 1.25rem; font-size: 1rem; border-radius: 0.25rem; text-decoration: none; }
-        .btn { background-color: #007bff; border-color: #007bff; width: 100%; margin-top: 1rem; }
-        .add-row-btn { background-color: #28a745; border-color: #28a745; margin-bottom: 1rem; }
-    </style>
-</head>
-<body>
-    <div class="form-container" style="position: relative;">
-        <a href="{% url 'ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" style="position: absolute; top: 1rem; right: 1rem; font-size: 0.95rem; background: #dc3545; color: #fff; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; z-index: 10;">Reset Data</a>
-        <h1>Step 5: Add Nominees</h1>
+{% extends 'base.html' %}
+
+{% block title %}Step 5: Nomination - Create UCC - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 900px;
+        margin: 2rem auto;
+        position: relative;
+    }
+    h1 {
+        color: var(--text-light);
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+    }
+    .formset-container { margin-bottom: 1.5rem; }
+    .form-instance {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+        position: relative;
+    }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-light);
+        transition: all 0.3s ease;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--highlight-color);
+        background: rgba(255, 255, 255, 0.15);
+    }
+    .reuse-btn {
+        position: absolute;
+        right: 0;
+        top: 0;
+        background: var(--success-color);
+        color: var(--text-light);
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .reuse-btn:hover {
+        background: #218838;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(74, 226, 213, 0.3);
+    }
+    .reuse-btn i {
+        font-size: 0.9rem;
+    }
+    .guardian-fields {
+        display: none;
+        border-top: 1px dashed rgba(255, 255, 255, 0.3);
+        margin-top: 1rem;
+        padding-top: 1rem;
+        grid-column: 1 / -1;
+    }
+    .guardian-fields.show {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .btn, .add-row-btn {
+        display: inline-block;
+        font-weight: 600;
+        color: var(--text-light);
+        text-align: center;
+        cursor: pointer;
+        border: 1px solid;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .btn {
+        background: var(--highlight-color);
+        border-color: var(--highlight-color);
+        width: 100%;
+        margin-top: 1rem;
+    }
+    .btn:hover {
+        background: #d93d52;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+    .btn-secondary:hover { background-color: #5a6268; }
+    .add-row-btn {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        margin-bottom: 1rem;
+    }
+    .add-row-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+    }
+    .reset-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 0.95rem;
+        background: var(--danger-color);
+        color: var(--text-light);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        z-index: 10;
+        transition: all 0.3s ease;
+    }
+    .reset-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+    .help-text {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+    @media (max-width: 768px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .guardian-fields.show { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+    <div class="form-container">
+        <a href="{% url 'ucc_management:ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" class="reset-btn">Reset Data</a>
+        <h1>Step 5: Add Nominees (Optional)</h1>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">
+            Use "Reuse My Details" buttons to auto-fill nominee address and contact with your information
+        </p>
         <form method="post">
             {% csrf_token %}
             {{ formset.management_form }}
             {% if formset.non_form_errors %}
-                <div style="color: #dc3545; text-align: center; margin-bottom: 1rem;">{{ formset.non_form_errors }}</div>
+                <div style="color: #ff6b6b; text-align: center; margin-bottom: 1rem;">{{ formset.non_form_errors }}</div>
             {% endif %}
             <div id="formset-container">
                 {% for form in formset %}
-                <div class="form-instance">
+                <div class="form-instance" data-form-index="{{ forloop.counter0 }}">
+                    <h3 style="color: var(--highlight-color); margin-bottom: 1rem;">Nominee #{{ forloop.counter }}</h3>
                     <div class="form-grid">
                         <div class="form-group"><label for="{{ form.nom_first_name.id_for_label }}">{{ form.nom_first_name.label }}</label>{{ form.nom_first_name }}</div>
                         <div class="form-group"><label for="{{ form.nom_last_name.id_for_label }}">{{ form.nom_last_name.label }}</label>{{ form.nom_last_name }}</div>
-                        <div class="form-group"><label for="{{ form.nom_dob.id_for_label }}">{{ form.nom_dob.label }}</label>{{ form.nom_dob }}</div>
+                        <div class="form-group"><label for="{{ form.nom_dob.id_for_label }}">{{ form.nom_dob.label }}</label>{{ form.nom_dob }}<p class="help-text">Guardian required if nominee is under 18</p></div>
                         <div class="form-group"><label for="{{ form.nomination_percent.id_for_label }}">{{ form.nomination_percent.label }}</label>{{ form.nomination_percent }}</div>
                         <div class="form-group full-width"><label for="{{ form.nomination_relation.id_for_label }}">{{ form.nomination_relation.label }}</label>{{ form.nomination_relation }}</div>
-                        <div class="form-group"><label for="{{ form.nom_email.id_for_label }}">{{ form.nom_email.label }}</label>{{ form.nom_email }}</div>
-                        <div class="form-group"><label for="{{ form.nom_phone.id_for_label }}">{{ form.nom_phone.label }}</label>{{ form.nom_phone }}</div>
-                        <div class="form-group full-width"><label for="{{ form.nom_address_line_1.id_for_label }}">{{ form.nom_address_line_1.label }}</label>{{ form.nom_address_line_1 }}</div>
+
+                        <div class="form-group">
+                            <label for="{{ form.nom_email.id_for_label }}">
+                                {{ form.nom_email.label }}
+                                <button type="button" class="reuse-btn reuse-contact" data-field="email">
+                                    <i class="fas fa-copy"></i> Reuse My Email
+                                </button>
+                            </label>
+                            {{ form.nom_email }}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.nom_phone.id_for_label }}">
+                                {{ form.nom_phone.label }}
+                                <button type="button" class="reuse-btn reuse-contact" data-field="phone">
+                                    <i class="fas fa-copy"></i> Reuse My Phone
+                                </button>
+                            </label>
+                            {{ form.nom_phone }}
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="{{ form.nom_address_line_1.id_for_label }}">
+                                {{ form.nom_address_line_1.label }}
+                                <button type="button" class="reuse-btn reuse-address">
+                                    <i class="fas fa-copy"></i> Reuse My Address
+                                </button>
+                            </label>
+                            {{ form.nom_address_line_1 }}
+                        </div>
+
                         <div class="form-group"><label for="{{ form.nom_city.id_for_label }}">{{ form.nom_city.label }}</label>{{ form.nom_city }}</div>
                         <div class="form-group"><label for="{{ form.nom_state.id_for_label }}">{{ form.nom_state.label }}</label>{{ form.nom_state }}</div>
                         <div class="form-group"><label for="{{ form.nom_postalcode.id_for_label }}">{{ form.nom_postalcode.label }}</label>{{ form.nom_postalcode }}</div>
-                        
-                        <div class="guardian-fields">
-                            <div class="form-grid">
-                                <div class="form-group"><label for="{{ form.guard_first_name.id_for_label }}">{{ form.guard_first_name.label }}</label>{{ form.guard_first_name }}</div>
-                                <div class="form-group"><label for="{{ form.guard_last_name.id_for_label }}">{{ form.guard_last_name.label }}</label>{{ form.guard_last_name }}</div>
-                                <div class="form-group full-width"><label for="{{ form.guard_pan.id_for_label }}">{{ form.guard_pan.label }}</label>{{ form.guard_pan }}</div>
+
+                        <!-- Guardian fields (shown if nominee is minor) -->
+                        <div class="guardian-fields" id="guardian-{{ forloop.counter0 }}">
+                            <div class="form-group full-width">
+                                <h4 style="color: var(--highlight-color); margin-bottom: 0.5rem;">Guardian Details (Nominee is Minor)</h4>
                             </div>
+                            <div class="form-group"><label for="{{ form.guard_first_name.id_for_label }}">{{ form.guard_first_name.label }}</label>{{ form.guard_first_name }}</div>
+                            <div class="form-group"><label for="{{ form.guard_last_name.id_for_label }}">{{ form.guard_last_name.label }}</label>{{ form.guard_last_name }}</div>
+                            <div class="form-group full-width"><label for="{{ form.guard_pan.id_for_label }}">{{ form.guard_pan.label }}</label>{{ form.guard_pan }}</div>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
-            <button type="button" id="add-form" class="add-row-btn">Add Another Nominee</button>
+            <button type="button" id="add-form" class="add-row-btn">Add Another Nominee (Max 5)</button>
             <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-                <a href="{% url 'ucc_create_step4' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn" style="background-color: #6c757d; border-color: #6c757d; width: 50%;">Back</a>
-                <button type="submit" class="btn" style="width: 50%;">Next: Review</button>
+                <a href="{% url 'ucc_management:ucc_create_step4' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn btn-secondary" style="width: 50%;">Back</a>
+                <button type="submit" class="btn" style="width: 50%;">Next: Review & Submit</button>
             </div>
         </form>
     </div>
+</div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            function handleGuardianFields(formInstance) {
-                const dobInput = formInstance.querySelector('[id$="-nom_dob"]');
-                const guardianFields = formInstance.querySelector('.guardian-fields');
-                
-                dobInput.addEventListener('change', function() {
-                    const dob = new Date(this.value);
-                    const today = new Date();
-                    let age = today.getFullYear() - dob.getFullYear();
-                    const m = today.getMonth() - dob.getMonth();
-                    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
-                        age--;
-                    }
-                    
-                    if (age < 18) {
-                        guardianFields.style.display = 'block';
-                    } else {
-                        guardianFields.style.display = 'none';
-                    }
-                });
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Store holder's contact and address from session/initial form
+    const holderEmail = '{{ request.session.holder_email|default:"" }}';
+    const holderPhone = '{{ request.session.holder_phone|default:"" }}';
+    const holderAddress = '{{ request.session.holder_address|default:"" }}';
+    const holderCity = '{{ request.session.holder_city|default:"" }}';
+    const holderState = '{{ request.session.holder_state|default:"" }}';
+    const holderPostalcode = '{{ request.session.holder_postalcode|default:"" }}';
+
+    // Reuse contact button functionality
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.reuse-contact')) {
+            const btn = e.target.closest('.reuse-contact');
+            const formInstance = btn.closest('.form-instance');
+            const field = btn.dataset.field;
+
+            if (field === 'email') {
+                const emailInput = formInstance.querySelector('[name$="nom_email"]');
+                if (emailInput && holderEmail) {
+                    emailInput.value = holderEmail;
+                    emailInput.dispatchEvent(new Event('input'));
+                }
+            } else if (field === 'phone') {
+                const phoneInput = formInstance.querySelector('[name$="nom_phone"]');
+                if (phoneInput && holderPhone) {
+                    phoneInput.value = holderPhone;
+                    phoneInput.dispatchEvent(new Event('input'));
+                }
             }
+        }
 
-            document.querySelectorAll('.form-instance').forEach(handleGuardianFields);
+        if (e.target.closest('.reuse-address')) {
+            const formInstance = e.target.closest('.form-instance');
+            const addressInput = formInstance.querySelector('[name$="nom_address_line_1"]');
+            const cityInput = formInstance.querySelector('[name$="nom_city"]');
+            const stateInput = formInstance.querySelector('[name$="nom_state"]');
+            const postalcodeInput = formInstance.querySelector('[name$="nom_postalcode"]');
 
-            const addFormBtn = document.getElementById('add-form');
-            const formsetContainer = document.getElementById('formset-container');
-            const totalForms = document.getElementById('id_nominee-TOTAL_FORMS');
-            const formTemplate = formsetContainer.children[0].cloneNode(true);
+            if (addressInput && holderAddress) addressInput.value = holderAddress;
+            if (cityInput && holderCity) cityInput.value = holderCity;
+            if (stateInput && holderState) stateInput.value = holderState;
+            if (postalcodeInput && holderPostalcode) postalcodeInput.value = holderPostalcode;
+        }
+    });
 
-            addFormBtn.addEventListener('click', function() {
-                const newForm = formTemplate.cloneNode(true);
-                const formRegex = /nominee-\d+-/g;
-                const newFormIndex = parseInt(totalForms.value);
-                
-                newForm.innerHTML = newForm.innerHTML.replace(formRegex, `nominee-${newFormIndex}-`);
-                formsetContainer.appendChild(newForm);
-                totalForms.value = newFormIndex + 1;
-                
-                handleGuardianFields(newForm);
-            });
+    // Check nominee age and show/hide guardian fields
+    document.addEventListener('change', function(e) {
+        if (e.target.matches('[name$="nom_dob"]')) {
+            const formInstance = e.target.closest('.form-instance');
+            const formIndex = formInstance.dataset.formIndex;
+            const guardianFields = document.getElementById('guardian-' + formIndex);
+            const dob = new Date(e.target.value);
+            const today = new Date();
+            const age = (today - dob) / (365.25 * 24 * 60 * 60 * 1000);
+
+            if (age < 18) {
+                guardianFields.classList.add('show');
+            } else {
+                guardianFields.classList.remove('show');
+            }
+        }
+    });
+
+    // Add nominee form functionality
+    document.getElementById('add-form')?.addEventListener('click', function() {
+        const container = document.getElementById('formset-container');
+        const formCount = container.querySelectorAll('.form-instance').length;
+
+        if (formCount >= 5) {
+            alert('Maximum 5 nominees allowed');
+            return;
+        }
+
+        // Simple clone and update (basic implementation)
+        const lastForm = container.querySelector('.form-instance:last-child');
+        const newForm = lastForm.cloneNode(true);
+
+        // Clear values
+        newForm.querySelectorAll('input, select').forEach(input => {
+            if (input.type !== 'hidden') input.value = '';
         });
-    </script>
-</body>
-</html>
+
+        // Update form number
+        const formNum = formCount + 1;
+        newForm.querySelector('h3').textContent = 'Nominee #' + formNum;
+        newForm.dataset.formIndex = formCount;
+
+        container.appendChild(newForm);
+
+        // Update management form
+        const totalForms = document.querySelector('[name$="TOTAL_FORMS"]');
+        if (totalForms) totalForms.value = formNum;
+    });
+});
+</script>
+{% endblock %}

@@ -1,4 +1,3 @@
-
 import time
 from django.urls import reverse
 from django.views import View
@@ -62,4 +61,4 @@ class OrderStatusView(View):
 class OrderSuccessView(View):
     def get(self, request, order_id=None):
         # Optionally show a message, then redirect to landing
-        return redirect('landing_page')
+        return redirect('main:onboarding')

@@ -1,26 +1,101 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create UCC - Step 6: Review and Submit</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 2rem; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
-        .review-container { background-color: #ffffff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); width: 100%; max-width: 900px; }
-        h1, h2 { color: #333; text-align: center; }
-        h2 { border-bottom: 2px solid #007bff; padding-bottom: 0.5rem; margin-top: 2rem; margin-bottom: 1rem; text-align: left; }
-        .review-section { margin-bottom: 1.5rem; }
-        .data-grid { display: grid; grid-template-columns: 200px 1fr; gap: 0.5rem 1rem; }
-        .data-grid dt { font-weight: 600; color: #555; }
-        .data-grid dd { margin: 0; }
-        .btn { display: inline-block; font-weight: 600; color: #fff; text-align: center; cursor: pointer; background-color: #28a745; border: 1px solid #28a745; padding: 0.75rem 1.25rem; font-size: 1.2rem; border-radius: 0.25rem; width: 100%; margin-top: 2rem; }
-    </style>
-</head>
-<body>
-    <div class="review-container" style="position: relative;">
-        <a href="{% url 'ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" style="position: absolute; top: 1rem; right: 1rem; font-size: 0.95rem; background: #dc3545; color: #fff; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; z-index: 10;">Reset Data</a>
+{% extends 'base.html' %}
+
+{% block title %}Step 6: Review and Submit - Create UCC - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .review-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 900px;
+        margin: 2rem auto;
+        position: relative;
+    }
+    h1, h2 {
+        color: var(--text-light);
+        text-align: center;
+    }
+    h2 {
+        border-bottom: 2px solid var(--highlight-color);
+        padding-bottom: 0.5rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        text-align: left;
+    }
+    .review-section { margin-bottom: 1.5rem; }
+    .data-grid {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 0.5rem 1rem;
+    }
+    .data-grid dt {
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+    .data-grid dd {
+        margin: 0;
+        color: var(--text-light);
+    }
+    .btn {
+        display: inline-block;
+        font-weight: 600;
+        color: var(--text-light);
+        text-align: center;
+        cursor: pointer;
+        background: var(--success-color);
+        border: 1px solid var(--success-color);
+        padding: 0.75rem 1.25rem;
+        font-size: 1.2rem;
+        border-radius: 8px;
+        width: 100%;
+        margin-top: 2rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    .btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+    .btn-secondary:hover { background-color: #5a6268; }
+    .reset-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 0.95rem;
+        background: var(--danger-color);
+        color: var(--text-light);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        z-index: 10;
+        transition: all 0.3s ease;
+    }
+    .reset-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+    @media (max-width: 768px) {
+        .data-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+    <div class="review-container">
+        <a href="{% url 'ucc_management:ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" class="reset-btn">Reset Data</a>
         <h1>Step 6: Review and Submit</h1>
-        <p style="text-align: center; color: #666;">Please review all the information carefully before submitting.</p>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Please review all the information carefully before submitting.</p>
 
         <div class="review-section">
             <h2>Basic Account Details</h2>
@@ -56,28 +131,28 @@
         <div class="review-section">
             <h2>Bank Accounts</h2>
             {% for bank in ucc.bank_accounts.all %}
-                <dl class="data-grid" style="border-top: 1px solid #eee; padding-top: 1rem; margin-top: 1rem;">
+                <dl class="data-grid" style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1rem; margin-top: 1rem;">
                     <dt>Account Number:</dt><dd>{{ bank.bank_acc_num }}</dd>
                     <dt>IFSC:</dt><dd>{{ bank.ifsc_code }}</dd>
                     <dt>Bank Name:</dt><dd>{{ bank.bank_name }}</dd>
                     <dt>Account Type:</dt><dd>{{ bank.get_bank_acc_type_display }}</dd>
                 </dl>
             {% empty %}
-                <p>No bank accounts added.</p>
+                <p style="color: var(--text-muted);">No bank accounts added.</p>
             {% endfor %}
         </div>
 
         <div class="review-section">
             <h2>Depository (Demat) Accounts</h2>
             {% for demat in ucc.depositories.all %}
-                <dl class="data-grid" style="border-top: 1px solid #eee; padding-top: 1rem; margin-top: 1rem;">
+                <dl class="data-grid" style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1rem; margin-top: 1rem;">
                     <dt>Depository:</dt><dd>{{ demat.get_depository_code_display }}</dd>
                     <dt>DP ID:</dt><dd>{{ demat.dp_id }}</dd>
                     <dt>Client ID:</dt><dd>{{ demat.client_id }}</dd>
                     <dt>Default:</dt><dd>{% if demat.is_default %}Yes{% else %}No{% endif %}</dd>
                 </dl>
             {% empty %}
-                <p>No depository accounts added.</p>
+                <p style="color: var(--text-muted);">No depository accounts added.</p>
             {% endfor %}
         </div>
 
@@ -85,7 +160,7 @@
         <div class="review-section">
             <h2>Nominees</h2>
             {% for nominee in primary_holder.nominations.all %}
-                <dl class="data-grid" style="border-top: 1px solid #eee; padding-top: 1rem; margin-top: 1rem;">
+                <dl class="data-grid" style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1rem; margin-top: 1rem;">
                     <dt>Nominee Name:</dt><dd>{{ nominee.person.full_name }}</dd>
                     <dt>Relationship:</dt><dd>{{ nominee.get_nomination_relation_display }}</dd>
                     <dt>Percentage:</dt><dd>{{ nominee.nomination_percent }}%</dd>
@@ -94,7 +169,7 @@
                     {% endif %}
                 </dl>
             {% empty %}
-                <p>No nominees added.</p>
+                <p style="color: var(--text-muted);">No nominees added.</p>
             {% endfor %}
         </div>
         {% endif %}
@@ -102,10 +177,14 @@
         <form method="post">
             {% csrf_token %}
             <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                <a href="{% url 'ucc_create_step5' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn" style="background-color: #6c757d; border-color: #6c757d; width: 50%; font-size: 1.2rem;">Back</a>
-                <button type="submit" class="btn" style="width: 50%; font-size: 1.2rem;">Confirm and Submit UCC</button>
+                {% if ucc.is_nomination_opted %}
+                    <a href="{% url 'ucc_management:ucc_create_step5' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn btn-secondary" style="width: 50%;">Back</a>
+                {% else %}
+                    <a href="{% url 'ucc_management:ucc_create_step4' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn btn-secondary" style="width: 50%;">Back</a>
+                {% endif %}
+                <button type="submit" class="btn" style="width: 50%;">Confirm and Submit UCC</button>
             </div>
         </form>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

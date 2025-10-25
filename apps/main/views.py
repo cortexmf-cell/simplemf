@@ -18,3 +18,12 @@ def home(request):
         ]
     }
     return render(request, 'main/home.html', context)
+
+
+def onboarding(request):
+    """Serve the old landing HTML under an onboarding URL.
+
+    This uses the landing template copied to the project-level templates/landing/ folder.
+    Named 'onboarding' so other parts of the app can redirect to 'main:onboarding'.
+    """
+    return render(request, 'landing/landing.html')

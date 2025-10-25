@@ -1,0 +1,31 @@
+/* Shared site styles (kept minimal to avoid clashing with base inline styles). */
+:root{
+    --primary-color:#1a1a2e;
+    --accent: #e94560;
+    --muted: #a8b2d1;
+    --card-bg: rgba(255,255,255,0.95);
+}
+
+/* Container widths used across templates */
+.container{max-width:1400px;margin:0 auto;padding:2rem 5%;}
+.container.narrow{max-width:900px}
+
+/* Buttons */
+.btn{background:linear-gradient(135deg,var(--accent),#ff6b9d);color:#fff;border:none;padding:0.85rem 1rem;border-radius:8px;cursor:pointer;font-weight:600}
+.btn-secondary{background:#6c757d;border:1px solid #6c757d}
+
+/* Form controls */
+.form-control{width:100%;padding:0.75rem;border:1px solid #ddd;border-radius:6px;background:#fff;color:#333}
+.form-control:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(233,69,96,0.08)}
+.form-check-input{width:auto;margin-right:0.5rem}
+
+/* Error list */
+.error-list{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:1rem;border-radius:6px;list-style:none}
+
+/* Utilities */
+.text-center{text-align:center}
+.mt-2{margin-top:1rem}
+
+/* Small responsive adjustments */
+@media(max-width:768px){.container{padding:1.5rem 4%}}
+

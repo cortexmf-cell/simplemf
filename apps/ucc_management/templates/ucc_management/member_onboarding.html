@@ -14,17 +14,17 @@
         margin: 2rem auto;
     }
 
-    h1 {
-        color: #333;
+    .form-container h1 {
+        color: #1a1a2e !important;
         text-align: center;
         margin-bottom: 0.75rem;
         font-size: 2rem;
         font-weight: 700;
     }
 
-    .subtitle {
+    .form-container .subtitle {
         text-align: center;
-        color: #666;
+        color: #1a1a2e !important;
         margin-bottom: 2rem;
         font-size: 1rem;
         line-height: 1.5;
@@ -34,19 +34,19 @@
         margin-bottom: 1.5rem;
     }
 
-    label {
+    .form-container label {
         display: block;
         font-weight: 600;
-        color: #333;
+        color: #1a1a2e !important;
         margin-bottom: 0.5rem;
         font-size: 0.95rem;
     }
 
-    input[type="text"],
-    input[type="email"],
-    input[type="tel"],
-    select,
-    textarea {
+    .form-container input[type="text"],
+    .form-container input[type="email"],
+    .form-container input[type="tel"],
+    .form-container select,
+    .form-container textarea {
         width: 100%;
         padding: 0.85rem;
         border: 2px solid #ddd;
@@ -54,7 +54,7 @@
         font-size: 1rem;
         transition: all 0.3s ease;
         background-color: #fff;
-        color: #333;
+        color: #1a1a2e !important;
     }
 
     input[type="text"]:focus,
@@ -109,7 +109,7 @@
 
     .btn-primary {
         background: linear-gradient(135deg, #e94560, #ff6b9d);
-        color: #fff;
+        color: #fff !important;
         border: none;
         padding: 1rem 2rem;
         font-size: 1.05rem;
@@ -132,9 +132,9 @@
         transform: translateY(0);
     }
 
-    .form-help {
+    .form-container .form-help {
         font-size: 0.85rem;
-        color: #666;
+        color: #1a1a2e !important;
         margin-top: 0.35rem;
         line-height: 1.4;
     }
@@ -156,13 +156,18 @@
         border-radius: 8px;
         padding: 1rem 1.25rem;
         margin-bottom: 2rem;
-        color: #333;
+        color: #1a1a2e !important;
     }
 
     .info-box p {
         margin: 0;
         font-size: 0.9rem;
         line-height: 1.5;
+        color: #333 !important;
+    }
+
+    .info-box strong {
+        color: #1a1a2e !important;
     }
 
     /* Mobile responsive */

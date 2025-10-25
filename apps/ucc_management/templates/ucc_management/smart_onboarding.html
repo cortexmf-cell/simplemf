@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}Smart UCC Onboarding - SimpleMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="smart-onboarding-info">
+        <h1>UCC Onboarding - Get Started</h1>
+        <p class="subtitle">Choose your investor type to see what you'll need</p>
+
+        <form id="onboardingForm" method="POST" action="{% url 'ucc_management:smart_onboarding' %}">
+            {% csrf_token %}
+
+            <div class="investor-type-selection">
+                <label class="investor-type-card">
+                    <input type="radio" name="investor_journey" value="INDIAN" id="indian_radio">
+                    <div class="card-content">
+                        <i class="fas fa-home"></i>
+                        <h3>Indian Resident</h3>
+                        <p>I am a resident of India</p>
+                    </div>
+                </label>
+
+                <label class="investor-type-card">
+                    <input type="radio" name="investor_journey" value="NRI" id="nri_radio">
+                    <div class="card-content">
+                        <i class="fas fa-globe"></i>
+                        <h3>Non-Resident Indian (NRI)</h3>
+                        <p>I am an NRI with NRE/NRO account</p>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Information Panel for Indian -->
+            <div id="indian_info" class="info-panel" style="display: none;">
+                <h2>📋 Documents & Information Required</h2>
+                <p class="info-subtitle">Here's what you'll need to complete your onboarding:</p>
+
+                <div class="requirements-grid">
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-id-card"></i> Personal Information</h3>
+                        <ul>
+                            <li>Full Name (as per PAN)</li>
+                            <li>Date of Birth (Must be 18+)</li>
+                            <li>Gender</li>
+                            <li>PAN Card Number</li>
+                            <li>Occupation</li>
+                        </ul>
+                    </div>
+
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-phone"></i> Contact Details</h3>
+                        <ul>
+                            <li>Mobile Number (Indian +91)</li>
+                            <li>Email Address</li>
+                            <li>Communication Address in India</li>
+                            <li>City, State & PIN Code</li>
+                        </ul>
+                    </div>
+
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-university"></i> Bank Account</h3>
+                        <ul>
+                            <li>Bank Account Number</li>
+                            <li>IFSC Code</li>
+                            <li>Account Type (Savings/Current)</li>
+                            <li>Account must be in your name</li>
+                        </ul>
+                    </div>
+
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-shield-alt"></i> KYC & Others</h3>
+                        <ul>
+                            <li>KYC Type (Default: KRA Compliant)</li>
+                            <li>Income Slab</li>
+                            <li>Net Worth Details</li>
+                            <li>Source of Wealth</li>
+                            <li>Nomination (Optional)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="auto-calculated-info">
+                    <h4><i class="fas fa-magic"></i> We'll Auto-Calculate:</h4>
+                    <p>Tax Status, Client Code, Authentication Modes, Default Preferences, FATCA Details</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">
+                    <i class="fas fa-arrow-right"></i> Start Indian Resident Onboarding
+                </button>
+            </div>
+
+            <!-- Information Panel for NRI -->
+            <div id="nri_info" class="info-panel" style="display: none;">
+                <h2>📋 Documents & Information Required</h2>
+                <p class="info-subtitle">Here's what you'll need to complete your NRI onboarding:</p>
+
+                <div class="requirements-grid">
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-id-card"></i> Personal Information</h3>
+                        <ul>
+                            <li>Full Name (as per PAN)</li>
+                            <li>Date of Birth (Must be 18+)</li>
+                            <li>Gender</li>
+                            <li>PAN Card Number</li>
+                            <li>Occupation</li>
+                            <li>Country of Birth</li>
+                            <li>Place of Birth</li>
+                        </ul>
+                    </div>
+
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-phone"></i> Contact Details</h3>
+                        <ul>
+                            <li>Mobile Number (with country code)</li>
+                            <li>Email Address</li>
+                            <li>Indian Address</li>
+                            <li>Overseas/Foreign Address</li>
+                            <li>City, State & Postal Code (both addresses)</li>
+                        </ul>
+                    </div>
+
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-university"></i> NRI Bank Account</h3>
+                        <ul>
+                            <li>NRE or NRO Account Number</li>
+                            <li>IFSC Code</li>
+                            <li>Account Type (NRE/NRO)</li>
+                            <li>Account must be in your name</li>
+                            <li>Select Tax Status (NRE-21 or NRO-24)</li>
+                        </ul>
+                    </div>
+
+                    <div class="requirement-section">
+                        <h3><i class="fas fa-shield-alt"></i> KYC & FATCA</h3>
+                        <ul>
+                            <li>KYC Type (KRA/CKYC)</li>
+                            <li>Tax Residency Country</li>
+                            <li>Foreign Tax ID Number</li>
+                            <li>Income Slab</li>
+                            <li>Net Worth Details</li>
+                            <li>Source of Wealth</li>
+                            <li>Politically Exposed Person Status</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="auto-calculated-info">
+                    <h4><i class="fas fa-magic"></i> We'll Auto-Calculate:</h4>
+                    <p>Tax Code, Client Code, Authentication Modes, Default Preferences, FATCA Details, Country Codes</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">
+                    <i class="fas fa-arrow-right"></i> Start NRI Onboarding
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .smart-onboarding-info {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+
+    .smart-onboarding-info h1 {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+    }
+
+    .subtitle {
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 3rem;
+        font-size: 1.1rem;
+    }
+
+    .investor-type-selection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .investor-type-card {
+        cursor: pointer;
+    }
+
+    .investor-type-card input[type="radio"] {
+        display: none;
+    }
+
+    .card-content {
+        padding: 2.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        text-align: center;
+        transition: all 0.3s ease;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .card-content i {
+        font-size: 3rem;
+        color: var(--highlight-color);
+        margin-bottom: 1rem;
+    }
+
+    .card-content h3 {
+        font-size: 1.4rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-light);
+    }
+
+    .card-content p {
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    .investor-type-card input[type="radio"]:checked + .card-content {
+        background: var(--highlight-color);
+        border-color: var(--highlight-color);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(233, 69, 96, 0.3);
+    }
+
+    .investor-type-card input[type="radio"]:checked + .card-content i,
+    .investor-type-card input[type="radio"]:checked + .card-content h3,
+    .investor-type-card input[type="radio"]:checked + .card-content p {
+        color: var(--text-light);
+    }
+
+    .info-panel {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 2.5rem;
+        margin-top: 2rem;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .info-panel h2 {
+        color: var(--text-light);
+        margin-bottom: 0.5rem;
+        font-size: 1.8rem;
+    }
+
+    .info-subtitle {
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+        font-size: 1rem;
+    }
+
+    .requirements-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .requirement-section {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .requirement-section h3 {
+        color: var(--highlight-color);
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .requirement-section h3 i {
+        font-size: 1.2rem;
+    }
+
+    .requirement-section ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .requirement-section li {
+        color: var(--text-light);
+        padding: 0.4rem 0;
+        padding-left: 1.5rem;
+        position: relative;
+        font-size: 0.95rem;
+    }
+
+    .requirement-section li:before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--success-color);
+        font-weight: bold;
+    }
+
+    .auto-calculated-info {
+        background: rgba(74, 226, 213, 0.1);
+        border: 1px solid rgba(74, 226, 213, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .auto-calculated-info h4 {
+        color: var(--success-color);
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .auto-calculated-info p {
+        color: var(--text-light);
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .btn-large {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .btn-primary {
+        background: var(--highlight-color);
+        color: var(--text-light);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(233, 69, 96, 0.4);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .smart-onboarding-info {
+            padding: 1rem;
+        }
+
+        .smart-onboarding-info h1 {
+            font-size: 1.8rem;
+        }
+
+        .requirements-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .investor-type-selection {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const indianRadio = document.getElementById('indian_radio');
+    const nriRadio = document.getElementById('nri_radio');
+    const indianInfo = document.getElementById('indian_info');
+    const nriInfo = document.getElementById('nri_info');
+
+    indianRadio.addEventListener('change', function() {
+        if (this.checked) {
+            indianInfo.style.display = 'block';
+            nriInfo.style.display = 'none';
+        }
+    });
+
+    nriRadio.addEventListener('change', function() {
+        if (this.checked) {
+            nriInfo.style.display = 'block';
+            indianInfo.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

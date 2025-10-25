@@ -56,10 +56,10 @@
         <p><strong>Mobile:</strong> {{ user.mobile }}</p>
     </div>
     {% if show_only_ucc %}
-        <a href="{% url 'ucc_create_step1' %}" class="btn btn-primary btn-place-order mb-2">Create UCC</a>
+        <a href="{% url 'ucc_management:ucc_create_step1' %}" class="btn btn-primary btn-place-order mb-2">Create UCC</a>
     {% else %}
-        <a href="{% url 'order_place' %}" class="btn btn-success btn-place-order mb-2">Place Order</a>
-        <a href="{% url 'ucc_create_step1' %}" class="btn btn-primary btn-place-order mb-2">Create UCC</a>
+        <a href="{% url 'orders:order_place' %}" class="btn btn-success btn-place-order mb-2">Place Order</a>
+        <a href="{% url 'ucc_management:ucc_create_step1' %}" class="btn btn-primary btn-place-order mb-2">Create UCC</a>
     {% endif %}
     <a href="{% url 'user_management:logout' %}" class="btn btn-outline-danger btn-place-order">Logout</a>
 </div>

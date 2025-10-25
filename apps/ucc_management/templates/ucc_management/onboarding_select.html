@@ -21,17 +21,17 @@
         padding: 3rem 2.5rem;
     }
 
-    h1 {
-        color: #333;
+    .onboarding-card h1 {
+        color: #1a1a2e !important;
         text-align: center;
         margin-bottom: 1rem;
         font-size: 2.25rem;
         font-weight: 700;
     }
 
-    .subtitle {
+    .onboarding-card .subtitle {
         text-align: center;
-        color: #666;
+        color: #1a1a2e !important;
         margin-bottom: 3rem;
         font-size: 1.05rem;
         line-height: 1.6;
@@ -77,20 +77,20 @@
         align-items: center;
         justify-content: center;
         font-size: 2.5rem;
-        color: #fff;
+        color: #fff !important;
         box-shadow: 0 8px 20px rgba(233, 69, 96, 0.3);
     }
 
     .option-title {
         font-size: 1.5rem;
         font-weight: 700;
-        color: #333;
+        color: #1a1a2e !important;
         margin-bottom: 1rem;
     }
 
     .option-description {
         font-size: 0.95rem;
-        color: #666;
+        color: #555 !important;
         line-height: 1.6;
         margin-bottom: 1.25rem;
     }
@@ -105,7 +105,7 @@
 
     .option-features li {
         padding: 0.5rem 0;
-        color: #555;
+        color: #444 !important;
         font-size: 0.9rem;
         display: flex;
         align-items: flex-start;
@@ -208,7 +208,7 @@
             <p class="subtitle">Choose your onboarding path to get started with mutual fund investments</p>
 
             <div class="onboarding-options">
-                <a href="{% url 'member_onboarding' %}" class="onboarding-option">
+                <a href="{% url 'members_app:member_onboarding' %}" class="onboarding-option">
                     <div class="option-icon">👤</div>
                     <div class="option-title">Member Onboarding</div>
                     <div class="option-description">
@@ -222,7 +222,7 @@
                     </ul>
                 </a>
 
-                <a href="{% url 'investor_onboarding' %}" class="onboarding-option">
+                <a href="{% url 'ucc_management:investor_onboarding' %}" class="onboarding-option">
                     <div class="option-icon">💼</div>
                     <div class="option-title">Investor Onboarding</div>
                     <div class="option-description">

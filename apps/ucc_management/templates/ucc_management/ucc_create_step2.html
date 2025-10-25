@@ -1,113 +1,406 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create UCC - Step 2: Primary Holder</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 2rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .form-container {
-            background-color: #ffffff;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 800px;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
+{% extends 'base.html' %}
+
+{% block title %}Step 2: Primary Holder - Create UCC - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 900px;
+        margin: 2rem auto;
+        position: relative;
+    }
+    h1 {
+        color: var(--text-light);
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+    }
+    h3 {
+        color: var(--text-light);
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid var(--highlight-color);
+        padding-bottom: 0.5rem;
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-light);
+        transition: all 0.3s ease;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--highlight-color);
+        background: rgba(255, 255, 255, 0.15);
+    }
+    .error-list {
+        list-style: none;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #ff6b6b;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        border-radius: 8px;
+    }
+    .btn {
+        display: inline-block;
+        font-weight: 600;
+        color: var(--text-light);
+        text-align: center;
+        cursor: pointer;
+        background: var(--highlight-color);
+        border: 1px solid var(--highlight-color);
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .btn:hover {
+        background: #d93d52;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+    .reset-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 0.95rem;
+        background: var(--danger-color);
+        color: var(--text-light);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        z-index: 10;
+        transition: all 0.3s ease;
+    }
+    .reset-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+    small {
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+    small[style*="color: #dc3545"] {
+        color: #ff6b6b !important;
+    }
+    @media (max-width: 768px) {
         .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
+            grid-template-columns: 1fr;
         }
-        .form-group {
-            margin-bottom: 1rem;
-        }
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: #555;
-            font-weight: 600;
-        }
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        .btn {
-            display: inline-block;
-            font-weight: 600;
-            color: #fff;
-            text-align: center;
-            cursor: pointer;
-            background-color: #007bff;
-            border: 1px solid #007bff;
-            padding: 0.75rem 1.25rem;
-            font-size: 1rem;
-            border-radius: 0.25rem;
-            width: 100%;
-            margin-top: 1rem;
-        }
-    </style>
-</head>
-<body>
-    <div class="form-container" style="position: relative;">
-        <a href="{% url 'ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" style="position: absolute; top: 1rem; right: 1rem; font-size: 0.95rem; background: #dc3545; color: #fff; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; z-index: 10;">Reset Data</a>
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+    <div class="form-container">
+        <a href="{% url 'ucc_management:ucc_start_new' %}{% if debug %}?debug=true{% endif %}" class="reset-btn">Reset Data</a>
         <h1>Step 2: Primary Holder Information</h1>
+
+        {% if form.non_field_errors %}
+            <ul class="error-list">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         <form method="post">
             {% csrf_token %}
-            {% if form.errors %}
-                <ul class="error-list" style="list-style: none; padding: 1rem; margin-bottom: 1rem; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 4px;">
-                    {% for field, errors in form.errors.items %}
-                        {% if field in form.fields %}
-                            {% for error in errors %}
-                                <li>{{ field|title }}: {{ error }}</li>
-                            {% endfor %}
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-            {% endif %}
+
+            <h3>Personal Information</h3>
             <div class="form-grid">
-                <div class="form-group"><label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>{{ form.first_name }}</div>
-                <div class="form-group"><label for="{{ form.middle_name.id_for_label }}">{{ form.middle_name.label }}</label>{{ form.middle_name }}</div>
-                <div class="form-group"><label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>{{ form.last_name }}</div>
-                <div class="form-group"><label for="{{ form.dob.id_for_label }}">{{ form.dob.label }}</label>{{ form.dob }}</div>
-                <div class="form-group"><label for="{{ form.gender.id_for_label }}">{{ form.gender.label }}</label>{{ form.gender }}</div>
-                <div class="form-group"><label for="{{ form.pan_number.id_for_label }}">{{ form.pan_number.label }}</label>{{ form.pan_number }}</div>
-                <div class="form-group full-width"><label for="{{ form.email_address.id_for_label }}">{{ form.email_address.label }}</label>{{ form.email_address }}</div>
-                <div class="form-group full-width"><label for="{{ form.contact_number.id_for_label }}">{{ form.contact_number.label }}</label>{{ form.contact_number }}</div>
-                <div class="form-group full-width"><label for="{{ form.address_line_1.id_for_label }}">{{ form.address_line_1.label }}</label>{{ form.address_line_1 }}</div>
-                <div class="form-group full-width"><label for="{{ form.address_line_2.id_for_label }}">{{ form.address_line_2.label }}</label>{{ form.address_line_2 }}</div>
-                <div class="form-group"><label for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>{{ form.city }}</div>
-                <div class="form-group"><label for="{{ form.state.id_for_label }}">{{ form.state.label }}</label>{{ form.state }}</div>
-                <div class="form-group"><label for="{{ form.postalcode.id_for_label }}">{{ form.postalcode.label }}</label>{{ form.postalcode }}</div>
-                <div class="form-group"><label for="{{ form.occ_code.id_for_label }}">{{ form.occ_code.label }}</label>{{ form.occ_code }}</div>
-                <div class="form-group full-width"><label for="{{ form.kyc_type.id_for_label }}">{{ form.kyc_type.label }}</label>{{ form.kyc_type }}</div>
+                <div class="form-group">
+                    {{ form.first_name.label_tag }}
+                    {{ form.first_name }}
+                    {% if form.first_name.help_text %}<small>{{ form.first_name.help_text }}</small>{% endif %}
+                    {% if form.first_name.errors %}
+                        {% for error in form.first_name.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.middle_name.label_tag }}
+                    {{ form.middle_name }}
+                    {% if form.middle_name.help_text %}<small>{{ form.middle_name.help_text }}</small>{% endif %}
+                    {% if form.middle_name.errors %}
+                        {% for error in form.middle_name.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.last_name.label_tag }}
+                    {{ form.last_name }}
+                    {% if form.last_name.help_text %}<small>{{ form.last_name.help_text }}</small>{% endif %}
+                    {% if form.last_name.errors %}
+                        {% for error in form.last_name.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.dob.label_tag }}
+                    {{ form.dob }}
+                    {% if form.dob.help_text %}<small>{{ form.dob.help_text }}</small>{% endif %}
+                    {% if form.dob.errors %}
+                        {% for error in form.dob.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.gender.label_tag }}
+                    {{ form.gender }}
+                    {% if form.gender.errors %}
+                        {% for error in form.gender.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.pan_number.label_tag }}
+                    {{ form.pan_number }}
+                    {% if form.pan_number.help_text %}<small>{{ form.pan_number.help_text }}</small>{% endif %}
+                    {% if form.pan_number.errors %}
+                        {% for error in form.pan_number.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
             </div>
+
+            <h3>Contact Information</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    {{ form.email_address.label_tag }}
+                    {{ form.email_address }}
+                    {% if form.email_address.help_text %}<small>{{ form.email_address.help_text }}</small>{% endif %}
+                    {% if form.email_address.errors %}
+                        {% for error in form.email_address.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group full-width">
+                    {{ form.contact_number.label_tag }}
+                    {{ form.contact_number }}
+                    {% if form.contact_number.help_text %}<small>{{ form.contact_number.help_text }}</small>{% endif %}
+                    {% if form.contact_number.errors %}
+                        {% for error in form.contact_number.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <h3>Communication Address (India)</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    {{ form.address_line_1.label_tag }}
+                    {{ form.address_line_1 }}
+                    {% if form.address_line_1.help_text %}<small>{{ form.address_line_1.help_text }}</small>{% endif %}
+                    {% if form.address_line_1.errors %}
+                        {% for error in form.address_line_1.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group full-width">
+                    {{ form.address_line_2.label_tag }}
+                    {{ form.address_line_2 }}
+                    {% if form.address_line_2.help_text %}<small>{{ form.address_line_2.help_text }}</small>{% endif %}
+                    {% if form.address_line_2.errors %}
+                        {% for error in form.address_line_2.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group full-width">
+                    {{ form.address_line_3.label_tag }}
+                    {{ form.address_line_3 }}
+                    {% if form.address_line_3.help_text %}<small>{{ form.address_line_3.help_text }}</small>{% endif %}
+                    {% if form.address_line_3.errors %}
+                        {% for error in form.address_line_3.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.city.label_tag }}
+                    {{ form.city }}
+                    {% if form.city.errors %}
+                        {% for error in form.city.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.state.label_tag }}
+                    {{ form.state }}
+                    {% if form.state.errors %}
+                        {% for error in form.state.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.postalcode.label_tag }}
+                    {{ form.postalcode }}
+                    {% if form.postalcode.help_text %}<small>{{ form.postalcode.help_text }}</small>{% endif %}
+                    {% if form.postalcode.errors %}
+                        {% for error in form.postalcode.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if is_nri %}
+            <h3>Overseas Address (NRI Required)</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    {{ form.foreign_address_line_1.label_tag }}
+                    {{ form.foreign_address_line_1 }}
+                    {% if form.foreign_address_line_1.help_text %}<small>{{ form.foreign_address_line_1.help_text }}</small>{% endif %}
+                    {% if form.foreign_address_line_1.errors %}
+                        {% for error in form.foreign_address_line_1.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group full-width">
+                    {{ form.foreign_address_line_2.label_tag }}
+                    {{ form.foreign_address_line_2 }}
+                    {% if form.foreign_address_line_2.errors %}
+                        {% for error in form.foreign_address_line_2.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group full-width">
+                    {{ form.foreign_address_line_3.label_tag }}
+                    {{ form.foreign_address_line_3 }}
+                    {% if form.foreign_address_line_3.errors %}
+                        {% for error in form.foreign_address_line_3.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.foreign_city.label_tag }}
+                    {{ form.foreign_city }}
+                    {% if form.foreign_city.errors %}
+                        {% for error in form.foreign_city.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.foreign_state.label_tag }}
+                    {{ form.foreign_state }}
+                    {% if form.foreign_state.errors %}
+                        {% for error in form.foreign_state.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.foreign_postalcode.label_tag }}
+                    {{ form.foreign_postalcode }}
+                    {% if form.foreign_postalcode.errors %}
+                        {% for error in form.foreign_postalcode.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.foreign_country.label_tag }}
+                    {{ form.foreign_country }}
+                    {% if form.foreign_country.help_text %}<small>{{ form.foreign_country.help_text }}</small>{% endif %}
+                    {% if form.foreign_country.errors %}
+                        {% for error in form.foreign_country.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <h3>Occupation & KYC Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    {{ form.occ_code.label_tag }}
+                    {{ form.occ_code }}
+                    {% if form.occ_code.help_text %}<small>{{ form.occ_code.help_text }}</small>{% endif %}
+                    {% if form.occ_code.errors %}
+                        {% for error in form.occ_code.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.kyc_type.label_tag }}
+                    {{ form.kyc_type }}
+                    {% if form.kyc_type.help_text %}<small>{{ form.kyc_type.help_text }}</small>{% endif %}
+                    {% if form.kyc_type.errors %}
+                        {% for error in form.kyc_type.errors %}
+                            <small style="color: #dc3545;">{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            {{ form.country_code }}
+            {{ form.country }}
+
             <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-                <a href="{% url 'ucc_create_step1' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn" style="background-color: #6c757d; border-color: #6c757d; width: 50%;">Back</a>
+                <a href="{% url 'ucc_management:ucc_create_step1' %}{% if debug %}?debug=true{% endif %}" class="btn btn-secondary" style="width: 50%; text-align: center;">Back</a>
                 <button type="submit" class="btn" style="width: 50%;">Next: Add Bank Accounts</button>
             </div>
         </form>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

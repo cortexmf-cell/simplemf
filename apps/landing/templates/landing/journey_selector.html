@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Choose Your Journey - SimpleMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="journey-selector">
+        <h1 class="section-title">Welcome to SimpleMF</h1>
+        <p class="section-subtitle">Choose your investment journey</p>
+
+        <div class="journey-cards">
+            <div class="journey-card b2b">
+                <h2>For Business Partners</h2>
+                <p>Register as a Mutual Fund Distributor or Business Partner</p>
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-briefcase"></i>
+                        <span>Business KYC</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-handshake"></i>
+                        <span>Partnership Agreement</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Business Dashboard</span>
+                    </div>
+                </div>
+                <div class="journey-footer">
+                    <!-- Updated: point to the new entry page which exposes the modular onboarding flows -->
+                    <a href="{% url 'members_app:entry' %}" class="journey-button">Start Business Onboarding</a>
+                </div>
+            </div>
+
+            <div class="journey-card b2c">
+                <h2>For Individual Investors</h2>
+                <p>Start your investment journey with SimpleMF</p>
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Smart KYC</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-wallet"></i>
+                        <span>UCC Registration</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Investment Dashboard</span>
+                    </div>
+                </div>
+                <div class="journey-footer">
+                    <a href="{% url 'ucc_management:smart_onboarding' %}" class="journey-button">Start Investing</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .journey-selector {
+        text-align: center;
+        padding: 2rem 0;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--highlight-color), #ff6b9d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .section-subtitle {
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        margin-bottom: 3rem;
+    }
+
+    .journey-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .journey-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .journey-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .journey-card h2 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .journey-card p {
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+    }
+
+    .features {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-grow: 1;
+    }
+
+    .feature {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .feature i {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(233, 69, 96, 0.1);
+        border-radius: 6px;
+        color: var(--highlight-color);
+    }
+
+    .journey-footer {
+        margin-top: auto;
+    }
+
+    .journey-button {
+        display: inline-block;
+        padding: 1rem 2rem;
+        background: var(--highlight-color);
+        color: var(--text-light);
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .journey-button:hover {
+        background: #d93d52;
+        transform: translateY(-2px);
+    }
+
+    .b2b .feature i {
+        background: rgba(74, 144, 226, 0.1);
+        color: #4A90E2;
+    }
+
+    .b2c .feature i {
+        background: rgba(80, 227, 194, 0.1);
+        color: #50E3C2;
+    }
+
+    @media (max-width: 768px) {
+        .section-title {
+            font-size: 2rem;
+        }
+
+        .journey-cards {
+            grid-template-columns: 1fr;
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}

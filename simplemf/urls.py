@@ -16,12 +16,20 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
-    path('', include('apps.main.urls')),
     path('admin/', admin.site.urls),
-    path('ucc/', include('apps.ucc_management.urls')),
-    path('orders/', include('apps.order_management.urls')),
-    path('', include('apps.landing.urls')),
+    # Root now served by main app (landing app removed)
+    path('', include('apps.main.urls', namespace='main')),
+    # Preserve UCC, members, user management routes
+    path('ucc/', include('apps.ucc_management.urls', namespace='ucc_management')),
+    path('members/', include('apps.members_app.urls', namespace='members_app')),
     path('user/', include('apps.user_management.urls', namespace='user_management')),
-]
+    # Include order management so 'Place Order' can be reached from the landing page
+    path('orders/', include('apps.order_management.urls')),
+    # Redirect /onboarding to members_app entry (new modular flows)
+    path('onboarding/', RedirectView.as_view(pattern_name='members_app:entry', permanent=False)),
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

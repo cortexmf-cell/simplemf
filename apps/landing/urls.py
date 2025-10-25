@@ -1,6 +1,9 @@
 from django.urls import path
-from .views import LandingPageView
+from . import views
+
+app_name = 'landing'
 
 urlpatterns = [
-    path('', LandingPageView.as_view(), name='landing_page'),
+    # Main journey selector
+    path('', views.LandingPageView.as_view(), name='landing_page'),
 ]

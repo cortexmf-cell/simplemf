@@ -1,6 +1,8 @@
 from django.urls import path
 from . import views
 
+app_name = 'orders'
+
 urlpatterns = [
     path('place/', views.OrderPlacementView.as_view(), name='order_place'),
     path('preview/<int:order_id>/', views.OrderPreviewView.as_view(), name='order_preview'),

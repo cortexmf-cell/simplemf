@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Business Partner Onboarding - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .business-onboarding {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .business-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .business-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #4A90E2, #50E3C2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .business-header p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    .business-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .business-form {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .business-info {
+        background: linear-gradient(135deg, rgba(74, 144, 226, 0.1), rgba(80, 227, 194, 0.1));
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-section {
+        margin-bottom: 2rem;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-section h3 {
+        color: #4A90E2;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .info-section ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .info-section li {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .info-section li:before {
+        content: "✓";
+        color: #50E3C2;
+        margin-right: 0.5rem;
+        font-weight: bold;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: var(--text-light);
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #4A90E2;
+        box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+    }
+
+    .document-upload {
+        border: 2px dashed rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .document-upload:hover {
+        border-color: #4A90E2;
+        background: rgba(74, 144, 226, 0.05);
+    }
+
+    .submit-button {
+        background: linear-gradient(135deg, #4A90E2, #50E3C2);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .submit-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .business-onboarding {
+            padding: 1rem;
+        }
+
+        .business-header h1 {
+            font-size: 2rem;
+        }
+
+        .business-form, .business-info {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="business-onboarding">
+    <div class="business-header">
+        <h1>Business Partner Onboarding</h1>
+        <p>Join our network of financial professionals</p>
+    </div>
+
+    <div class="business-grid">
+        <div class="business-form">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="arn">ARN Number</label>
+                    <input type="text" id="arn" name="arn" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="businessName">Business Name</label>
+                    <input type="text" id="businessName" name="business_name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pan">Business PAN</label>
+                    <input type="text" id="pan" name="pan" class="form-control" required pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Business Email</label>
+                    <input type="email" id="email" name="email" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Contact Number</label>
+                    <input type="tel" id="phone" name="phone" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gst">GST Number (Optional)</label>
+                    <input type="text" id="gst" name="gst" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>ARN Certificate</label>
+                    <div class="document-upload">
+                        <input type="file" id="arnCertificate" name="arn_certificate" style="display: none;" accept=".pdf,.jpg,.jpeg,.png">
+                        <p>Click to upload ARN Certificate</p>
+                        <small style="color: var(--text-muted);">Supported formats: PDF, JPG, PNG</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-button">Complete Registration</button>
+            </form>
+        </div>
+
+        <div class="business-info">
+            <div class="info-section">
+                <h3>Partner Benefits</h3>
+                <ul>
+                    <li>Higher commission rates</li>
+                    <li>Dedicated relationship manager</li>
+                    <li>Priority support channel</li>
+                    <li>Advanced reporting tools</li>
+                    <li>Marketing support materials</li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h3>Requirements</h3>
+                <ul>
+                    <li>Valid ARN registration</li>
+                    <li>Business PAN card</li>
+                    <li>GST registration (if applicable)</li>
+                    <li>Bank account details</li>
+                    <li>Digital signature</li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h3>Next Steps</h3>
+                <ul>
+                    <li>Document verification (1-2 business days)</li>
+                    <li>Agreement signing</li>
+                    <li>Portal access activation</li>
+                    <li>Training session scheduling</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelector('.document-upload').addEventListener('click', function() {
+    document.getElementById('arnCertificate').click();
+});
+
+document.getElementById('arnCertificate').addEventListener('change', function() {
+    const fileName = this.files[0]?.name;
+    if (fileName) {
+        this.parentElement.querySelector('p').textContent = `Selected: ${fileName}`;
+    }
+});
+</script>
+{% endblock %}

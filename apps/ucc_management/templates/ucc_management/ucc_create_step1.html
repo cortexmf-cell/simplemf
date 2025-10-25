@@ -1,252 +1,138 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}Step 1: Account Details - Create UCC - SimpleMF{% endblock %}
+{% block title %}Step 1: Basic Account Details - Create UCC - SimpleMF{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* UCC Form Shared Styles */
     .form-container {
-        background-color: rgba(255, 255, 255, 0.95);
-        padding: 2.5rem;
-        border-radius: 16px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
         max-width: 900px;
         margin: 2rem auto;
         position: relative;
     }
-
-    .reset-btn {
-        position: absolute;
-        top: 1.5rem;
-        right: 1.5rem;
-        background: #dc3545;
-        color: #fff;
-        border: 1px solid #dc3545;
-        border-radius: 8px;
-        padding: 0.6rem 1.25rem;
-        font-size: 0.9rem;
-        text-decoration: none;
-        font-weight: 600;
-        transition: all 0.3s ease;
-        z-index: 10;
-    }
-
-    .reset-btn:hover {
-        background: #c82333;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-    }
-
     h1 {
-        color: #333;
+        color: var(--text-light);
         text-align: center;
-        margin-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
         font-size: 2rem;
-        font-weight: 700;
-        padding-top: 1rem;
     }
-
     .step-indicator {
         text-align: center;
-        color: #666;
-        margin-bottom: 2rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
         font-size: 0.95rem;
-        font-weight: 500;
     }
-
     .form-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1.5rem;
+        gap: 1rem;
     }
-
     .form-group {
-        margin-bottom: 1.25rem;
+        margin-bottom: 1rem;
     }
-
     .form-group.full-width {
         grid-column: 1 / -1;
     }
-
     .form-group label {
         display: block;
-        font-weight: 600;
-        color: #333;
         margin-bottom: 0.5rem;
-        font-size: 0.95rem;
+        color: var(--text-light);
+        font-weight: 600;
     }
-
     .form-group input,
-    .form-group select,
-    .form-group textarea {
+    .form-group select {
         width: 100%;
-        padding: 0.85rem;
-        border: 2px solid #ddd;
+        padding: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 8px;
-        font-size: 1rem;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-light);
         transition: all 0.3s ease;
-        background-color: #fff;
-        color: #333;
     }
-
     .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
+    .form-group select:focus {
         outline: none;
-        border-color: #e94560;
-        box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+        border-color: var(--highlight-color);
+        background: rgba(255, 255, 255, 0.15);
     }
-
     .form-group input[type="checkbox"],
     .form-group input[type="radio"] {
         width: auto;
         margin-right: 0.5rem;
-        cursor: pointer;
-        accent-color: #e94560;
     }
-
-    .form-group-checkbox,
-    .form-group-radio {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-    }
-
-    .form-group-checkbox label,
-    .form-group-radio label {
-        margin-bottom: 0;
-        font-weight: 500;
-        cursor: pointer;
-    }
-
     .error-list {
-        color: #dc3545;
         list-style: none;
-        padding: 0;
-        margin: 1rem 0;
-        font-size: 0.9rem;
-        background-color: #f8d7da;
-        border: 1px solid #f5c6cb;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #ff6b6b;
+        border: 1px solid rgba(220, 53, 69, 0.3);
         border-radius: 8px;
-        padding: 1rem 1.5rem;
     }
-
-    .error-list li {
-        margin-bottom: 0.5rem;
-    }
-
-    .error-list li:last-child {
-        margin-bottom: 0;
-    }
-
     .btn {
-        background: linear-gradient(135deg, #e94560, #ff6b9d);
-        color: #fff;
-        border: none;
-        padding: 1rem 2rem;
-        font-size: 1.05rem;
+        display: inline-block;
         font-weight: 600;
-        border-radius: 8px;
+        color: var(--text-light);
+        text-align: center;
         cursor: pointer;
+        background: var(--highlight-color);
+        border: 1px solid var(--highlight-color);
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        text-decoration: none;
         width: 100%;
+        margin-top: 1rem;
         transition: all 0.3s ease;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-top: 1.5rem;
     }
-
     .btn:hover {
+        background: #d93d52;
         transform: translateY(-2px);
-        box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
     }
-
-    .btn:active {
-        transform: translateY(0);
+    .reset-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 0.95rem;
+        background: var(--danger-color);
+        color: var(--text-light);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        z-index: 10;
+        transition: all 0.3s ease;
     }
-
+    .reset-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
     small {
         display: block;
-        color: #666;
+        color: var(--text-muted);
         font-size: 0.85rem;
-        margin-top: 0.35rem;
-        line-height: 1.4;
+        margin-top: 0.25rem;
     }
-
-    /* Mobile responsive */
+    small[style*="color: #dc3545"] {
+        color: #ff6b6b !important;
+    }
     @media (max-width: 768px) {
-        .form-container {
-            padding: 2rem 1.5rem;
-            margin: 1.5rem 1rem;
-        }
-
-        .reset-btn {
-            position: static;
-            display: block;
-            width: 100%;
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
-
-        h1 {
-            font-size: 1.75rem;
-            padding-top: 0;
-        }
-
         .form-grid {
             grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        .btn {
-            padding: 0.9rem 1.5rem;
-            font-size: 1rem;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .form-container {
-            padding: 1.5rem 1rem;
-            margin: 1rem 0.5rem;
-            border-radius: 12px;
-        }
-
-        h1 {
-            font-size: 1.5rem;
-        }
-
-        .step-indicator {
-            font-size: 0.875rem;
-        }
-
-        .form-group label {
-            font-size: 0.9rem;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            font-size: 0.95rem;
-            padding: 0.7rem;
-        }
-
-        .btn {
-            padding: 0.85rem 1.25rem;
-            font-size: 0.95rem;
         }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="container narrow">
     <div class="form-container">
-        <a href="{% url 'ucc_start_new' %}" class="reset-btn">Reset Data</a>
+        <a href="{% url 'ucc_management:ucc_start_new' %}" class="reset-btn">Reset Data</a>
         <h1>Step 1: Basic Account Details</h1>
         <p class="step-indicator">Step 1 of 6</p>
 
@@ -257,28 +143,18 @@
                 {% endfor %}
             </ul>
         {% endif %}
-        {% if form.errors %}
-            <ul class="error-list">
-                {% for field, errors in form.errors.items %}
-                    {% for error in errors %}
-                        <li>{{ field|title }}: {{ error }}</li>
-                    {% endfor %}
-                {% endfor %}
-            </ul>
-        {% endif %}
 
         <form method="post">
             {% csrf_token %}
-
             <div class="form-grid">
                 {% for field in form %}
                     {% if field.name == 'nomination_auth_mode' %}
                         <div class="form-group full-width" id="nomination_auth_mode_group" style="display: none;">
                             <label>{{ field.label }}</label>
-                            <div class="form-group-radio">
+                            <div>
                                 {% for radio in field %}
                                     {% if radio.choice_label != '---------' %}
-                                        <label>
+                                        <label style="display: inline-block; margin-right: 1rem;">
                                             {{ radio.tag }} {{ radio.choice_label }}
                                         </label>
                                     {% endif %}
@@ -287,16 +163,15 @@
                         </div>
                     {% else %}
                         <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}full-width{% endif %}">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {% if field.field.widget.input_type == 'checkbox' %}
-                                <div class="form-group-checkbox">
-                                    {{ field }}
-                                </div>
-                            {% else %}
-                                {{ field }}
-                            {% endif %}
+                            <label>{{ field.label }}</label>
+                            {{ field }}
                             {% if field.help_text %}
                                 <small>{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                                {% for error in field.errors %}
+                                    <small style="color: #dc3545;">{{ error }}</small>
+                                {% endfor %}
                             {% endif %}
                         </div>
                     {% endif %}

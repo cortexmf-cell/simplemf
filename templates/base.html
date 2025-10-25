@@ -12,6 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 
+    <!-- Shared site CSS -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
     <style>
         * {
             margin: 0;
@@ -217,10 +220,6 @@
             max-width: 900px;
         }
 
-        .container.wide {
-            max-width: 1600px;
-        }
-
         /* Content area */
         .content {
             position: relative;
@@ -263,6 +262,7 @@
         .mt-2 { margin-top: 1rem; }
         .mt-3 { margin-top: 1.5rem; }
         .mt-4 { margin-top: 2rem; }
+
         .mb-1 { margin-bottom: 0.5rem; }
         .mb-2 { margin-bottom: 1rem; }
         .mb-3 { margin-bottom: 1.5rem; }
@@ -316,7 +316,7 @@
         <nav class="nav-buttons" id="navButtons">
             {% block navigation %}
             <a href="/" class="nav-button">Home</a>
-            <a href="{% url 'onboarding_select' %}" class="nav-button">Onboarding</a>
+            <a href="{% url 'members_app:entry' %}" class="nav-button">Onboarding</a>
             {% if user.is_authenticated %}
                 <a href="#" class="nav-button">Orders</a>
                 <a href="{% url 'user_management:profile' %}" class="nav-button">Profile</a>

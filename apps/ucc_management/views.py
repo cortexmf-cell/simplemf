@@ -1,9 +1,15 @@
 import logging
 import base64
+import json
 from datetime import date, timedelta
 from django.urls import reverse
 from django.shortcuts import render, redirect
 from django.forms import formset_factory
+from django.http import HttpResponse, JsonResponse
+from django.views.generic import TemplateView
+from django.views.decorators.http import require_http_methods
+from django.template.loader import render_to_string
+
 logger = logging.getLogger(__name__)
 from .forms import (UCCStep1Form, HolderStep2Form, BankAccountStep3Form,
                     DepositoryStep4Form, NominationStep5Form,
@@ -24,11 +30,11 @@ def ucc_start_new(request):
     request.session.pop('member_id', None)
     request.session.pop('investor_journey', None)
     request.session.pop('user_type', None)
-    return redirect(reverse('onboarding_select'))
+    return redirect(reverse('ucc_management:onboarding_select'))
 
 def onboarding_select(request):
     """
-    Main onboarding selection page - choose between Member or Investor onboarding
+    Onboarding selection page - choose between member and investor onboarding
     """
     return render(request, 'ucc_management/onboarding_select.html')
 
@@ -44,7 +50,7 @@ def member_onboarding(request):
             request.session['member_id'] = member.id
             request.session['user_type'] = 'member'
             # Members create UCCs for investors, so they select investor journey next
-            return redirect('investor_journey_select')
+            return redirect('ucc_management:investor_journey_select')
     else:
         form = MemberOnboardingForm()
 
@@ -70,7 +76,7 @@ def investor_onboarding(request):
     )
     request.session['member_id'] = default_member.id
 
-    return redirect('investor_journey_select')
+    return redirect('ucc_management:investor_journey_select')
 
 def investor_journey_select(request):
     """
@@ -79,14 +85,14 @@ def investor_journey_select(request):
     """
     member_id = request.session.get('member_id')
     if not member_id:
-        return redirect('onboarding_select')
+        return redirect('ucc_management:onboarding_select')
 
     if request.method == 'POST':
         form = InvestorJourneyForm(request.POST)
         if form.is_valid():
             journey = form.cleaned_data['investor_journey']
             request.session['investor_journey'] = journey
-            return redirect('ucc_create_step1')
+            return redirect('ucc_management:ucc_create_step1')
     else:
         form = InvestorJourneyForm()
 
@@ -96,18 +102,30 @@ def ucc_create_step1(request):
     """
     Step 1 of the UCC creation wizard.
     Handles basic account details.
+
+    Journey-based field logic:
+    - holding_nature: User input (Mandatory if >1 holder, else default SI)
+    - tax_status: User input, filtered by journey (Indian: 01, NRI: 21/24)
+    - rdmp_idcw_pay_mode: Default 02 (Direct Credit), user can change
+    - is_client_physical: Bounded to member, show if member allows
+    - is_client_demat: Bounded to member, show if member allows
+    - is_nomination_opted: Default opted out (False), user can opt in
+    - nomination_auth_mode: Default OTP, shown only if nomination opted
+    - comm_mode: Bounded to member, auto-set
+    - onboarding: Default Z (Paperless), hidden from user
+    - parent_client_code: Fixed null/blank, hidden from user
     """
     member_id = request.session.get('member_id')
     investor_journey = request.session.get('investor_journey')
 
     if not member_id or not investor_journey:
-        return redirect('member_onboarding')
+        return redirect('ucc_management:onboarding_select')
 
     try:
         member = Member.objects.get(id=member_id)
     except Member.DoesNotExist:
         request.session.pop('member_id', None)
-        return redirect('member_onboarding')
+        return redirect('ucc_management:member_onboarding')
 
     is_nri = investor_journey == 'NRI'
 
@@ -120,67 +138,115 @@ def ucc_create_step1(request):
             ucc = None
 
     if request.method == 'POST':
-        form = UCCStep1Form(request.POST, instance=ucc, is_nri=is_nri)
+        form = UCCStep1Form(request.POST, instance=ucc, is_nri=is_nri, member=member)
         if form.is_valid():
             ucc = form.save(commit=False)
             ucc.member = member
             ucc.status = UCCStatusChoices.DRAFT
 
-            # Set tax_status based on investor journey
+            # Set tax_status based on investor journey (auto-calculate from journey)
             if is_nri:
-                # Default to NRE for NRI, can be changed by user
+                # User selects NRE or NRO, default to NRE if not provided
                 if form.cleaned_data['tax_status'] not in [TaxStatusChoices.NRE, TaxStatusChoices.NRO]:
                     ucc.tax_status = TaxStatusChoices.NRE
             else:
-                # Default to Individual for Indian
-                if form.cleaned_data['tax_status'] in [TaxStatusChoices.NRE, TaxStatusChoices.NRO]:
-                    ucc.tax_status = TaxStatusChoices.INDIVIDUAL
+                # Auto-set to Individual for Indian journey
+                ucc.tax_status = TaxStatusChoices.INDIVIDUAL
 
+            # Auto-calculate tax_code from tax_status (per validation rules)
             ucc.tax_code = ucc.tax_status
+
+            # Auto-generate client_code (will be replaced with proper logic)
             if not ucc.client_code:
                 import time
                 ucc.client_code = f"DRAFT_{int(time.time())}"
+
+            # Default to Paperless onboarding (hidden from user)
             ucc.onboarding = OnboardingChoices.PAPERLESS
+
+            # Default comm_mode from member or Email
+            if not ucc.comm_mode:
+                ucc.comm_mode = CommModeChoices.EMAIL
+
             ucc.save()
             request.session['ucc_id'] = ucc.id
-            redirect_url = redirect('ucc_create_step2').url
+            redirect_url = redirect('ucc_management:ucc_create_step2').url
             if request.GET.get('debug') == 'true':
                 redirect_url += '?debug=true'
             return redirect(redirect_url)
         # If invalid, fall through to render with errors
     else:
-        if request.GET.get('debug') == 'true' and ucc:
-            form = UCCStep1Form(instance=ucc, is_nri=is_nri)
-        elif request.GET.get('debug') == 'true':
+        # Set smart defaults for new forms
+        if not ucc:
             initial_data = {
-                'holding_nature': HoldingNatureChoices.SINGLE,
+                'holding_nature': HoldingNatureChoices.SINGLE,  # Default for single holder
                 'tax_status': TaxStatusChoices.NRE if is_nri else TaxStatusChoices.INDIVIDUAL,
-                'rdmp_idcw_pay_mode': PaymentModeChoices.NATIONAL_ELECTRONIC_FUND_TRANSFER,
-                'comm_mode': CommModeChoices.EMAIL,
-                'is_nomination_opted': True,
-                'is_client_physical': True,
-                'is_client_demat': True,
-                'nomination_auth_mode': 'O',  # OTP Authentication
+                'rdmp_idcw_pay_mode': PaymentModeChoices.DIRECT_CREDIT,  # Default 02
+                'comm_mode': CommModeChoices.EMAIL,  # Bounded to member
+                'is_nomination_opted': False,  # Default opted out
+                'nomination_auth_mode': 'O',  # Default OTP
+                'is_client_physical': True,  # Show based on member
+                'is_client_demat': True,  # Show based on member
             }
-            form = UCCStep1Form(initial=initial_data, is_nri=is_nri)
+            form = UCCStep1Form(initial=initial_data, is_nri=is_nri, member=member)
         else:
-            form = UCCStep1Form(instance=ucc, is_nri=is_nri) if ucc else UCCStep1Form(is_nri=is_nri)
+            form = UCCStep1Form(instance=ucc, is_nri=is_nri, member=member)
 
     return render(request, 'ucc_management/ucc_create_step1.html', {
         'form': form,
         'is_nri': is_nri,
-        'investor_journey': investor_journey
+        'investor_journey': investor_journey,
+        'member': member,
     })
 
 def ucc_create_step2(request):
     """
     Step 2: Primary Holder Information.
+
+    Journey-based field logic:
+    - holder_rank: Auto-set to 1 (Primary)
+    - occ_code: User input (Required)
+    - auth_mode: Default B (Both), bounded to member
+    - is_pan_exempt: Fixed FALSE for Individual/NRI
+    - pan_exempt_category: null (not applicable)
+    - kyc_type: Default K (KRA Compliant), bounded to member
+    - ckyc_number: Blank/null unless kyc_type=C
+
+    PERSON fields:
+    - first_name, middle_name, last_name: User input
+    - dob: User input, validate age >18
+    - gender: User input
+
+    IDENTIFIER fields:
+    - identifier_type: Default 'pan'
+    - identifier_number (PAN): User input
+    - issue_date, expiry_date: Blank for PAN
+    - file_name: Auto-generate as ucc_encrypted(pan)
+    - file_size: Auto-calculate, reduce to <20KB
+    - file_blob: Auto-generate
+
+    CONTACT fields:
+    - contact_number: User input
+    - country_code: Default +91 for Indian, user input for NRI
+    - whose_contact_number: Default SE (Self), user input
+    - email_address: User input
+    - whose_email_address: Default SE (Self), user input
+    - contact_type: Default PR (Primary)
+    - extension, fax_no: Blank
+
+    ADDRESS (COMM_ADDR):
+    - address_line_1, city, state, postalcode: User input
+    - address_line_2, address_line_3: Optional user input
+    - country: Default IND for Indian, user input for NRI
+
+    FOREIGN_ADDR (NRI only):
+    - All fields: User input if NRI, else not required
     """
     ucc_id = request.session.get('ucc_id')
     investor_journey = request.session.get('investor_journey')
 
     if not ucc_id or not investor_journey:
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     is_nri = investor_journey == 'NRI'
 
@@ -189,7 +255,7 @@ def ucc_create_step2(request):
     except UCC.DoesNotExist:
         # If UCC doesn't exist, clear session and restart
         del request.session['ucc_id']
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     if request.method == 'POST':
         form = HolderStep2Form(request.POST, is_nri=is_nri)
@@ -197,7 +263,8 @@ def ucc_create_step2(request):
             data = form.cleaned_data
             # Try to get existing primary holder for this UCC
             holder = Holder.objects.filter(ucc=ucc, holder_rank='1').first()
-            # Person
+
+            # Get existing related objects if holder exists
             if holder:
                 person = holder.person
                 contact = holder.contact
@@ -207,37 +274,61 @@ def ucc_create_step2(request):
                 person = None
                 contact = None
                 address = None
-            person, _ = Person.objects.update_or_create(
-                id=person.id if person else None,
-                defaults={
-                    'first_name': data['first_name'],
-                    'middle_name': data['middle_name'],
-                    'last_name': data['last_name'],
-                    'dob': data['dob'],
-                    'gender': data['gender'],
-                }
-            )
-            contact, _ = Contact.objects.update_or_create(
-                id=contact.id if contact else None,
-                defaults={
-                    'email_address': data['email_address'],
-                    'contact_number': data['contact_number'],
-                    'country_code': data.get('country_code', '+91'),
-                    'contact_type': 'PR',
-                }
-            )
-            address, _ = Address.objects.update_or_create(
-                id=address.id if address else None,
-                defaults={
-                    'address_line_1': data['address_line_1'],
-                    'address_line_2': data['address_line_2'],
-                    'address_line_3': data['address_line_3'],
-                    'city': data['city'],
-                    'state': data['state'],
-                    'postalcode': data['postalcode'],
-                    'country': data.get('country', 'IND'),
-                }
-            )
+
+            # Create or update Person
+            if person:
+                person.first_name = data['first_name']
+                person.middle_name = data['middle_name']
+                person.last_name = data['last_name']
+                person.dob = data['dob']
+                person.gender = data['gender']
+                person.save()
+            else:
+                person = Person.objects.create(
+                    first_name=data['first_name'],
+                    middle_name=data['middle_name'],
+                    last_name=data['last_name'],
+                    dob=data['dob'],
+                    gender=data['gender'],
+                )
+
+            # Create or update Contact
+            if contact:
+                contact.email_address = data['email_address']
+                contact.contact_number = data['contact_number']
+                contact.country_code = data.get('country_code', '+91')
+                contact.contact_type = 'PR'
+                contact.save()
+            else:
+                contact = Contact.objects.create(
+                    email_address=data['email_address'],
+                    contact_number=data['contact_number'],
+                    country_code=data.get('country_code', '+91'),
+                    contact_type='PR',
+                )
+
+            # Create or update Communication Address
+            if address:
+                address.address_line_1 = data['address_line_1']
+                address.address_line_2 = data['address_line_2']
+                address.address_line_3 = data['address_line_3']
+                address.city = data['city']
+                address.state = data['state']
+                address.postalcode = data['postalcode']
+                address.country = data.get('country', 'IND')
+                address.save()
+            else:
+                address = Address.objects.create(
+                    address_line_1=data['address_line_1'],
+                    address_line_2=data['address_line_2'],
+                    address_line_3=data['address_line_3'],
+                    city=data['city'],
+                    state=data['state'],
+                    postalcode=data['postalcode'],
+                    country=data.get('country', 'IND'),
+                )
+
+            # Link address to UCC
             UCCAddress.objects.update_or_create(
                 ucc=ucc,
                 address_type='COMM',
@@ -246,41 +337,76 @@ def ucc_create_step2(request):
 
             # Handle foreign address for NRI
             if is_nri and data.get('foreign_address_line_1'):
-                foreign_address, _ = Address.objects.update_or_create(
-                    address_line_1=data['foreign_address_line_1'],
-                    city=data['foreign_city'],
-                    state=data['foreign_state'],
-                    postalcode=data['foreign_postalcode'],
-                    defaults={
-                        'address_line_2': data.get('foreign_address_line_2', ''),
-                        'address_line_3': data.get('foreign_address_line_3', ''),
-                        'country': data['foreign_country'],
-                    }
-                )
+                foreign_address_link = ucc.addresses.filter(address_type='FOREIGN').first()
+                if foreign_address_link and foreign_address_link.address:
+                    foreign_address = foreign_address_link.address
+                    foreign_address.address_line_1 = data['foreign_address_line_1']
+                    foreign_address.address_line_2 = data.get('foreign_address_line_2', '')
+                    foreign_address.address_line_3 = data.get('foreign_address_line_3', '')
+                    foreign_address.city = data['foreign_city']
+                    foreign_address.state = data['foreign_state']
+                    foreign_address.postalcode = data['foreign_postalcode']
+                    foreign_address.country = data['foreign_country']
+                    foreign_address.save()
+                else:
+                    foreign_address = Address.objects.create(
+                        address_line_1=data['foreign_address_line_1'],
+                        address_line_2=data.get('foreign_address_line_2', ''),
+                        address_line_3=data.get('foreign_address_line_3', ''),
+                        city=data['foreign_city'],
+                        state=data['foreign_state'],
+                        postalcode=data['foreign_postalcode'],
+                        country=data['foreign_country'],
+                    )
+
                 UCCAddress.objects.update_or_create(
                     ucc=ucc,
                     address_type='FOREIGN',
                     defaults={'address': foreign_address}
                 )
-            holder, _ = Holder.objects.update_or_create(
-                ucc=ucc,
-                holder_rank='1',
-                defaults={
-                    'person': person,
-                    'contact': contact,
-                    'occ_code': data['occ_code'],
-                    'kyc_type': data['kyc_type'],
-                    'auth_mode': 'B',
-                }
-            )
+
+            # Create or update Holder
+            if holder:
+                holder.person = person
+                holder.contact = contact
+                holder.occ_code = data['occ_code']
+                holder.kyc_type = data['kyc_type']
+                holder.auth_mode = 'B'
+                holder.save()
+            else:
+                holder = Holder.objects.create(
+                    ucc=ucc,
+                    holder_rank='1',
+                    person=person,
+                    contact=contact,
+                    occ_code=data['occ_code'],
+                    kyc_type=data['kyc_type'],
+                    auth_mode='B',
+                )
+
             # PAN identifier
             pan_identifier, _ = Identifier.objects.update_or_create(
                 identifier_type='pan',
                 identifier_number=data['pan_number'],
+                defaults={}
             )
-            holder.identifiers.update_or_create(identifier=pan_identifier)
+            from apps.ucc_management.models import HolderIdentifier
+            HolderIdentifier.objects.update_or_create(
+                holder=holder,
+                identifier=pan_identifier,
+                defaults={}
+            )
             request.session['holder_id'] = holder.id
-            redirect_url = redirect('ucc_create_step3').url
+
+            # Store holder details in session for reuse in nomination step
+            request.session['holder_email'] = data['email_address']
+            request.session['holder_phone'] = data['contact_number']
+            request.session['holder_address'] = data['address_line_1']
+            request.session['holder_city'] = data['city']
+            request.session['holder_state'] = data['state']
+            request.session['holder_postalcode'] = data['postalcode']
+
+            redirect_url = redirect('ucc_management:ucc_create_step3').url
             if request.GET.get('debug') == 'true':
                 redirect_url += '?debug=true'
             return redirect(redirect_url)
@@ -344,18 +470,32 @@ def ucc_create_step2(request):
 
     return render(request, 'ucc_management/ucc_create_step2.html', {
         'form': form,
-        'is_nri': is_nri
+        'is_nri': is_nri,
+        'debug': request.GET.get('debug') == 'true'
     })
 
 def ucc_create_step3(request):
     """
     Step 3: Bank Accounts.
+
+    Journey-based field logic:
+    BANK_ACCOUNT fields:
+    - ifsc_code: User input (Required)
+    - bank_acc_num: User input (Required, 9-20 digits with leading zeros)
+    - bank_acc_type: User input (Indian: SB/CB, NRI: NE/NO)
+    - bank_acc_owner: Default SELF, user can change
+    - bank_name: Auto-populated from IFSC, can be overridden
+
+    BANK_ACCOUNT.IDENTIFIER fields (optional):
+    - identifier_type: cancel_cheque/bank_statement
+    - identifier_number, file_name, file_size, file_blob: All optional/blank
+    - Note: File upload is optional, defaults to blank
     """
     ucc_id = request.session.get('ucc_id')
     investor_journey = request.session.get('investor_journey')
 
     if not ucc_id or not investor_journey:
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     is_nri = investor_journey == 'NRI'
 
@@ -363,15 +503,18 @@ def ucc_create_step3(request):
         ucc = UCC.objects.get(id=ucc_id)
     except UCC.DoesNotExist:
         del request.session['ucc_id']
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     BankAccountFormSet = formset_factory(BankAccountStep3Form, extra=1)
 
     if request.method == 'POST':
         formset = BankAccountFormSet(request.POST, request.FILES, prefix='bank', form_kwargs={'is_nri': is_nri})
         if formset.is_valid():
+            # Check if at least one form has data
+            has_data = False
             for form in formset:
-                if form.has_changed():
+                if form.has_changed() and form.cleaned_data:
+                    has_data = True
                     data = form.cleaned_data
                     bank_account, _ = BankAccount.objects.update_or_create(
                         ucc=ucc,
@@ -396,10 +539,17 @@ def ucc_create_step3(request):
                             }
                         )
                         BankAccountIdentifier.objects.update_or_create(bank_account=bank_account, identifier=identifier)
-            redirect_url = redirect('ucc_create_step4').url
-            if request.GET.get('debug') == 'true':
-                redirect_url += '?debug=true'
-            return redirect(redirect_url)
+
+            # Check if at least one bank account exists (either newly added or previously saved)
+            if has_data or ucc.bank_accounts.exists():
+                redirect_url = redirect('ucc_management:ucc_create_step4').url
+                if request.GET.get('debug') == 'true':
+                    redirect_url += '?debug=true'
+                return redirect(redirect_url)
+            else:
+                # Add error if no bank account was provided
+                formset._non_form_errors = formset.error_class(['At least one bank account is required'])
+        # If formset is invalid or no data, fall through to render with errors
     else:
         # Always load from DB if available, for both debug and normal mode
         existing_accounts = ucc.bank_accounts.all()
@@ -416,9 +566,11 @@ def ucc_create_step3(request):
             formset = BankAccountFormSet(prefix='bank', initial=initial_data, form_kwargs={'is_nri': is_nri})
         elif request.GET.get('debug') == 'true':
             initial_data = [{
-                    'bank_acc_num': '123456789012',
+                'ifsc_code': 'SBIN0001234',
+                'bank_acc_num': '123456789012',
                 'bank_acc_type': BankAccountTypeChoices.NRE_ACCOUNT if is_nri else BankAccountTypeChoices.SAVINGS_ACCOUNT,
-                'account_owner': 'Test User', 'bank_name': 'Test Bank of India'
+                'account_owner': 'Test User',
+                'bank_name': 'Test Bank of India'
             }]
             formset = BankAccountFormSet(prefix='bank', initial=initial_data, form_kwargs={'is_nri': is_nri})
         else:
@@ -432,16 +584,32 @@ def ucc_create_step3(request):
 def ucc_create_step4(request):
     """
     Step 4: Depository Accounts.
+
+    Journey-based field logic:
+    DEPOSITORY fields (Optional - only if member allows demat):
+    - depository_code: User input (NSDL/CDSL)
+    - dp_id: User input (8-character DP ID)
+    - client_id: User input (8-character Client ID)
+    - cmbp_id: Required for CDSL (8-character Clearing Member BP ID)
+    - bank_account: Default to first bank account, user can select
+    - account_owner: Auto-calculate as SELF/GUARDIAN
+    - is_default: User input (true/false for default account flag)
+
+    DEPOSITORY.IDENTIFIER fields (optional):
+    - identifier_type: cml_copy
+    - file_name, file_blob: All blank/optional
+
+    Note: This step is only shown if is_client_demat is true in Step 1
     """
     ucc_id = request.session.get('ucc_id')
     if not ucc_id:
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     try:
         ucc = UCC.objects.get(id=ucc_id)
     except UCC.DoesNotExist:
         del request.session['ucc_id']
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     DepositoryFormSet = formset_factory(DepositoryStep4Form, extra=1)
 
@@ -470,9 +638,9 @@ def ucc_create_step4(request):
                         }
                     )
             if ucc.is_nomination_opted:
-                redirect_url = redirect('ucc_create_step5').url
+                redirect_url = redirect('ucc_management:ucc_create_step5').url
             else:
-                redirect_url = redirect('ucc_create_step6').url
+                redirect_url = redirect('ucc_management:ucc_create_step6').url
             if request.GET.get('debug') == 'true':
                 redirect_url += '?debug=true'
             return redirect(redirect_url)
@@ -520,23 +688,52 @@ def ucc_create_step4(request):
         else:
             formset = DepositoryFormSet(prefix='depository', form_kwargs=formset_kwargs)
 
-    return render(request, 'ucc_management/ucc_create_step4.html', {'formset': formset})
+    return render(request, 'ucc_management/ucc_create_step4.html', {
+        'formset': formset,
+        'ucc': ucc
+    })
 
 def ucc_create_step5(request):
     """
     Step 5: Nomination.
+
+    Journey-based field logic:
+    NOMINATION fields (Only if is_nomination_opted is true in Step 1):
+    - nomination_percent: User input (1-100, total must equal 100)
+    - nomination_relation: User input (1-22 relation codes)
+    - is_pan_exempt: Fixed FALSE
+    - is_minor: Auto-calculate from nominee DOB
+
+    NOMINATION.PERSON fields:
+    - first_name, middle_name, last_name: User input
+    - dob: User input (optional, for age calculation)
+    - gender: User input (optional)
+
+    NOMINATION.ADDR fields (Default to holder address):
+    - address_line_1, city, state, postalcode, country: Default same as holder, user can change
+
+    NOMINATION.CONTACT fields (Default to holder contact):
+    - contact_number, email_address, contact_type: Default same as holder, optional user input
+
+    NOMINATION.GUARDIAN fields (Conditional - only if nominee is minor):
+    - first_name, middle_name, last_name: User input
+    - dob: User input
+    - is_pan_exempt: Fixed FALSE
+    - Guardian PAN: User input
+
+    Note: This step is only shown if is_nomination_opted is true in Step 1
     """
     ucc_id = request.session.get('ucc_id')
     holder_id = request.session.get('holder_id')
     if not ucc_id or not holder_id:
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     try:
         holder = Holder.objects.get(id=holder_id)
     except Holder.DoesNotExist:
         del request.session['ucc_id']
         del request.session['holder_id']
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     NominationFormSet = formset_factory(NominationStep5Form, extra=1)
 
@@ -599,7 +796,7 @@ def ucc_create_step5(request):
                                     identifier_number=data['guard_pan']
                                 )
                                 guardian.identifiers.update_or_create(identifier=guard_pan_id)
-                redirect_url = redirect('ucc_create_step6').url
+                redirect_url = redirect('ucc_management:ucc_create_step6').url
                 if request.GET.get('debug') == 'true':
                     redirect_url += '?debug=true'
                 return redirect(redirect_url)
@@ -648,7 +845,7 @@ def ucc_create_step6(request):
     """
     ucc_id = request.session.get('ucc_id')
     if not ucc_id:
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
     try:
         ucc = UCC.objects.prefetch_related(
             'holders__person',
@@ -664,14 +861,14 @@ def ucc_create_step6(request):
     except UCC.DoesNotExist:
         request.session.pop('ucc_id', None)
         request.session.pop('holder_id', None)
-        return redirect('ucc_create_step1')
+        return redirect('ucc_management:ucc_create_step1')
 
     if request.method == 'POST':
         ucc.status = UCCStatusChoices.PENDING_VERIFICATION
         ucc.save()
         request.session.pop('ucc_id', None)
         request.session.pop('holder_id', None)
-        return redirect('ucc_creation_success')
+        return redirect('main:onboarding')
 
     return render(request, 'ucc_management/ucc_create_step6.html', {
         'ucc': ucc,
@@ -681,7 +878,7 @@ def ucc_create_step6(request):
 
 def ucc_creation_success(request):
     # Optionally show a message, then redirect to landing
-    return redirect('landing_page')
+    return redirect('main:onboarding')
 
 def validate_form_field(request):
     if request.method == 'POST':
@@ -696,3 +893,61 @@ def validate_form_field(request):
         return JsonResponse({'is_valid': True})
 
     return JsonResponse({'status': 'bad request'}, status=400)
+
+class SmartOnboardingView(TemplateView):
+    template_name = 'ucc_management/smart_onboarding.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return context
+
+    def post(self, request, *args, **kwargs):
+        investor_journey = request.POST.get('investor_journey')
+        if investor_journey:
+            # Set up default member for direct investor onboarding
+            default_member, created = Member.objects.get_or_create(
+                member_id='SIMPLEMF_DIRECT',
+                defaults={
+                    'partner_id': 'SimpleMF',
+                    'euin_flag': False
+                }
+            )
+            request.session['member_id'] = default_member.id
+            request.session['investor_journey'] = investor_journey
+            request.session['user_type'] = 'investor'
+
+            # Redirect to step1 with the investor journey set
+            return redirect('ucc_management:ucc_create_step1')
+
+        return self.get(request, *args, **kwargs)
+
+@require_http_methods(["GET"])
+def get_nri_fields(request):
+    context = {'fields': get_nri_specific_fields()}
+    html = render_to_string('ucc_management/partials/nri_fields.html', context)
+    return HttpResponse(html)
+
+@require_http_methods(["GET"])
+def get_indian_fields(request):
+    context = {'fields': get_indian_specific_fields()}
+    html = render_to_string('ucc_management/partials/indian_fields.html', context)
+    return HttpResponse(html)
+
+def get_nri_specific_fields():
+    return {
+        'foreign_address': '',
+        'foreign_address_2': '',
+        'foreign_address_3': '',
+        'foreign_city': '',
+        'foreign_state': '',
+        'foreign_country': '',
+        'foreign_postalcode': '',
+    }
+
+def get_indian_specific_fields():
+    return {
+        'aadhaar': '',
+        'local_address': '',
+        'income_range': '',
+        'occupation': '',
+    }

@@ -2,14 +2,41 @@
 {% block content %}
 <div class="container mt-5">
   <div class="row justify-content-center">
-    <div class="col-md-6 text-center">
-      <h2>Welcome to SimpleMF</h2>
-      <p class="lead">Choose an action to get started:</p>
+    <div class="col-md-8 text-center">
+      <h1 class="display-5">Invest Smarter. Onboard Faster. Trade Seamlessly.</h1>
+      <p class="lead">SimpleMF helps you create UCCs, onboard partners, and place orders — all in a single, streamlined flow.</p>
+
+      <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+          <a href="{% url 'ucc_management:investor_onboarding' %}" class="btn btn-primary btn-lg w-100">
+            Investor Onboarding
+          </a>
+          <small class="d-block mt-2 text-muted">Quick UCC creation & KYC-friendly flow</small>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <a href="{% url 'members_app:entry' %}" class="btn btn-success btn-lg w-100">
+            Member Onboarding
+          </a>
+          <small class="d-block mt-2 text-muted">Partner registration & B2B onboarding</small>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <a href="{% url 'orders:order_place' %}" class="btn btn-outline-dark btn-lg w-100">
+            Place Order / Payments
+          </a>
+          <small class="d-block mt-2 text-muted">Create orders and complete payments</small>
+        </div>
+      </div>
+
       <div class="d-grid gap-3 mt-4">
-  <!-- Removed Create UCC and Place Order buttons -->
         <a href="{% url 'user_management:login' %}" class="btn btn-outline-secondary btn-lg">Login</a>
         <a href="{% url 'user_management:register' %}" class="btn btn-outline-info btn-lg">Register</a>
       </div>
+
+      <hr class="my-4" />
+
+      <p class="text-muted small">Already in production? Use the navigation above to pick your journey. This theme and layout are preserved across the app for consistency.</p>
     </div>
   </div>
 </div>

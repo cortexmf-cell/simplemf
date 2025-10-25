@@ -1,29 +1,156 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create UCC - Step 3: Bank Accounts</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 2rem; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
-        .form-container { background-color: #ffffff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); width: 100%; max-width: 900px; }
-        h1 { color: #333; text-align: center; margin-bottom: 1.5rem; }
-        .formset-container { margin-bottom: 1.5rem; }
-        .form-instance { border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .form-group { margin-bottom: 1rem; }
-        .form-group.full-width { grid-column: 1 / -1; }
-        .form-group label { display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600; }
-        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .btn, .add-row-btn { display: inline-block; font-weight: 600; color: #fff; text-align: center; cursor: pointer; border: 1px solid; padding: 0.75rem 1.25rem; font-size: 1rem; border-radius: 0.25rem; text-decoration: none; }
-        .btn { background-color: #007bff; border-color: #007bff; width: 100%; margin-top: 1rem; }
-        .add-row-btn { background-color: #28a745; border-color: #28a745; margin-bottom: 1rem; }
-    </style>
-</head>
-<body>
-    <div class="form-container" style="position: relative;">
-        <a href="{% url 'ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" style="position: absolute; top: 1rem; right: 1rem; font-size: 0.95rem; background: #dc3545; color: #fff; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; z-index: 10;">Reset Data</a>
+{% extends 'base.html' %}
+
+{% block title %}Step 3: Bank Accounts - Create UCC - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 900px;
+        margin: 2rem auto;
+        position: relative;
+    }
+    h1 {
+        color: var(--text-light);
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+    }
+    .formset-container { margin-bottom: 1.5rem; }
+    .form-instance {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-light);
+        transition: all 0.3s ease;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--highlight-color);
+        background: rgba(255, 255, 255, 0.15);
+    }
+    .error-list {
+        list-style: none;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #ff6b6b;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        border-radius: 8px;
+    }
+    .btn, .add-row-btn {
+        display: inline-block;
+        font-weight: 600;
+        color: var(--text-light);
+        text-align: center;
+        cursor: pointer;
+        border: 1px solid;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .btn {
+        background: var(--highlight-color);
+        border-color: var(--highlight-color);
+        width: 100%;
+        margin-top: 1rem;
+    }
+    .btn:hover {
+        background: #d93d52;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+    .btn-secondary:hover { background-color: #5a6268; }
+    .add-row-btn {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        margin-bottom: 1rem;
+    }
+    .add-row-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+    }
+    .reset-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 0.95rem;
+        background: var(--danger-color);
+        color: var(--text-light);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        z-index: 10;
+        transition: all 0.3s ease;
+    }
+    .reset-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+    small {
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+    small[style*="color: #dc3545"] {
+        color: #ff6b6b !important;
+    }
+    @media (max-width: 768px) {
+        .form-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+    <div class="form-container">
+        <a href="{% url 'ucc_management:ucc_start_new' %}{% if request.GET.debug %}?debug=true{% endif %}" class="reset-btn">Reset Data</a>
         <h1>Step 3: Bank Accounts</h1>
+
+        {% if formset.non_form_errors %}
+            <ul class="error-list">
+                {% for error in formset.non_form_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {{ formset.management_form }}
@@ -31,41 +158,97 @@
                 {% for form in formset %}
                 <div class="form-instance">
                     <div class="form-grid">
-                        <div class="form-group"><label for="{{ form.ifsc_code.id_for_label }}">{{ form.ifsc_code.label }}</label>{{ form.ifsc_code }}</div>
-                        <div class="form-group"><label for="{{ form.bank_name.id_for_label }}">{{ form.bank_name.label }}</label>{{ form.bank_name }}</div>
-                        <div class="form-group full-width"><label for="{{ form.bank_acc_num.id_for_label }}">{{ form.bank_acc_num.label }}</label>{{ form.bank_acc_num }}</div>
-                        <div class="form-group"><label for="{{ form.bank_acc_type.id_for_label }}">{{ form.bank_acc_type.label }}</label>{{ form.bank_acc_type }}</div>
-                        <div class="form-group"><label for="{{ form.account_owner.id_for_label }}">{{ form.account_owner.label }}</label>{{ form.account_owner }}</div>
-                        <div class="form-group full-width"><label for="{{ form.cancelled_cheque.id_for_label }}">{{ form.cancelled_cheque.label }}</label>{{ form.cancelled_cheque }}</div>
+                        <div class="form-group">
+                            <label for="{{ form.ifsc_code.id_for_label }}">{{ form.ifsc_code.label }}</label>
+                            {{ form.ifsc_code }}
+                            {% if form.ifsc_code.help_text %}<small>{{ form.ifsc_code.help_text }}</small>{% endif %}
+                            {% if form.ifsc_code.errors %}
+                                {% for error in form.ifsc_code.errors %}
+                                    <small style="color: #dc3545;">{{ error }}</small>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.bank_name.id_for_label }}">{{ form.bank_name.label }}</label>
+                            {{ form.bank_name }}
+                            {% if form.bank_name.help_text %}<small>{{ form.bank_name.help_text }}</small>{% endif %}
+                            {% if form.bank_name.errors %}
+                                {% for error in form.bank_name.errors %}
+                                    <small style="color: #dc3545;">{{ error }}</small>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="{{ form.bank_acc_num.id_for_label }}">{{ form.bank_acc_num.label }}</label>
+                            {{ form.bank_acc_num }}
+                            {% if form.bank_acc_num.help_text %}<small>{{ form.bank_acc_num.help_text }}</small>{% endif %}
+                            {% if form.bank_acc_num.errors %}
+                                {% for error in form.bank_acc_num.errors %}
+                                    <small style="color: #dc3545;">{{ error }}</small>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.bank_acc_type.id_for_label }}">{{ form.bank_acc_type.label }}</label>
+                            {{ form.bank_acc_type }}
+                            {% if form.bank_acc_type.help_text %}<small>{{ form.bank_acc_type.help_text }}</small>{% endif %}
+                            {% if form.bank_acc_type.errors %}
+                                {% for error in form.bank_acc_type.errors %}
+                                    <small style="color: #dc3545;">{{ error }}</small>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.account_owner.id_for_label }}">{{ form.account_owner.label }}</label>
+                            {{ form.account_owner }}
+                            {% if form.account_owner.help_text %}<small>{{ form.account_owner.help_text }}</small>{% endif %}
+                            {% if form.account_owner.errors %}
+                                {% for error in form.account_owner.errors %}
+                                    <small style="color: #dc3545;">{{ error }}</small>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="{{ form.cancelled_cheque.id_for_label }}">{{ form.cancelled_cheque.label }}</label>
+                            {{ form.cancelled_cheque }}
+                            {% if form.cancelled_cheque.help_text %}<small>{{ form.cancelled_cheque.help_text }}</small>{% endif %}
+                            {% if form.cancelled_cheque.errors %}
+                                {% for error in form.cancelled_cheque.errors %}
+                                    <small style="color: #dc3545;">{{ error }}</small>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
             <button type="button" id="add-form" class="add-row-btn">Add Another Bank Account</button>
             <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-                <a href="{% url 'ucc_create_step2' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn" style="background-color: #6c757d; border-color: #6c757d; width: 50%;">Back</a>
+                <a href="{% url 'ucc_management:ucc_create_step2' %}{% if request.GET.debug %}?debug=true{% endif %}" class="btn btn-secondary" style="width: 50%;">Back</a>
                 <button type="submit" class="btn" style="width: 50%;">Next: Add Depository Accounts</button>
             </div>
         </form>
     </div>
+</div>
+{% endblock %}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const addFormBtn = document.getElementById('add-form');
-            const formsetContainer = document.getElementById('formset-container');
-            const totalForms = document.getElementById('id_bank-TOTAL_FORMS');
-            const formTemplate = formsetContainer.children[0].cloneNode(true);
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const addFormBtn = document.getElementById('add-form');
+        const formsetContainer = document.getElementById('formset-container');
+        const totalForms = document.getElementById('id_bank-TOTAL_FORMS');
+        const formTemplate = formsetContainer.children[0].cloneNode(true);
 
-            addFormBtn.addEventListener('click', function() {
-                const newForm = formTemplate.cloneNode(true);
-                const formRegex = /bank-\d+-/g;
-                const newFormIndex = parseInt(totalForms.value);
-                
-                newForm.innerHTML = newForm.innerHTML.replace(formRegex, `bank-${newFormIndex}-`);
-                formsetContainer.appendChild(newForm);
-                totalForms.value = newFormIndex + 1;
-            });
+        addFormBtn.addEventListener('click', function() {
+            const newForm = formTemplate.cloneNode(true);
+            const formRegex = /bank-\d+-/g;
+            const newFormIndex = parseInt(totalForms.value);
+
+            newForm.innerHTML = newForm.innerHTML.replace(formRegex, `bank-${newFormIndex}-`);
+            formsetContainer.appendChild(newForm);
+            totalForms.value = newFormIndex + 1;
         });
-    </script>
-</body>
-</html>
+    });
+</script>
+{% endblock %}

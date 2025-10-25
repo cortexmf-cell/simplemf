@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Complete Onboarding{% endblock %}
+
+{% block extra_css %}
+<style>
+    .onboarding-container {
+        max-width: 800px;
+        margin: 3rem auto;
+        padding: 3rem;
+        background: var(--card-bg);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .onboarding-container h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--text-light);
+        background: linear-gradient(135deg, var(--warning-color), #ffb74d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .onboarding-container p {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        margin-top: 1rem;
+    }
+
+    .btn-warning {
+        background: var(--warning-color);
+        color: #000;
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+
+    .btn-warning:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 193, 7, 0.5);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-light);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .info-box {
+        background: rgba(255, 193, 7, 0.1);
+        border-left: 4px solid var(--warning-color);
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin: 2rem 0;
+    }
+
+    .info-box p {
+        margin: 0;
+        color: var(--text-light);
+    }
+
+    @media (max-width: 768px) {
+        .onboarding-container {
+            padding: 2rem 1.5rem;
+            margin: 2rem 1rem;
+        }
+
+        .onboarding-container h1 {
+            font-size: 2rem;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="onboarding-container">
+        <h1>Complete Onboarding</h1>
+        <p>This comprehensive flow collects all details in one go before submission. Perfect for thorough registration.</p>
+
+        <div class="info-box">
+            <p><strong>Comprehensive Approach:</strong> Fill out all required information in a single session. This ensures we have everything needed for a complete registration.</p>
+        </div>
+
+        <div class="button-group">
+            <a class="btn btn-warning" href="{% url 'members_app:member_onboarding' %}">Start Complete Onboarding</a>
+            <a class="btn btn-secondary" href="{% url 'members_app:entry' %}">Back to Selection</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

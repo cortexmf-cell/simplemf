@@ -1,0 +1,108 @@
+<!-- Indian Resident Specific Fields -->
+<div class="form-section" id="indianFields">
+    <h2>Indian Resident Details</h2>
+
+    <div class="smart-input-group">
+        <div class="input-wrapper">
+            <input type="text" id="aadhaar" name="aadhaar" class="smart-input" pattern="[0-9]{12}" required>
+            <label for="aadhaar">Aadhaar Number</label>
+            <small class="input-hint">12-digit Aadhaar number</small>
+        </div>
+        <div class="input-wrapper">
+            <select id="occupation" name="occupation" class="smart-input" required>
+                <option value="">Select Occupation</option>
+                <option value="service">Service</option>
+                <option value="business">Business</option>
+                <option value="professional">Professional</option>
+                <option value="retired">Retired</option>
+                <option value="housewife">Housewife</option>
+                <option value="student">Student</option>
+                <option value="others">Others</option>
+            </select>
+            <label for="occupation">Occupation</label>
+        </div>
+    </div>
+
+    <div class="smart-input-group">
+        <div class="input-wrapper">
+            <select id="incomeRange" name="income_range" class="smart-input" required>
+                <option value="">Select Income Range</option>
+                <option value="below_1l">Below 1 Lakh</option>
+                <option value="1l_5l">1-5 Lakhs</option>
+                <option value="5l_10l">5-10 Lakhs</option>
+                <option value="10l_25l">10-25 Lakhs</option>
+                <option value="above_25l">Above 25 Lakhs</option>
+            </select>
+            <label for="incomeRange">Annual Income Range</label>
+        </div>
+    </div>
+
+    <div class="address-group">
+        <h3>Residential Address</h3>
+        <div class="smart-input-group">
+            <div class="input-wrapper full-width">
+                <input type="text" id="addressLine1" name="address_line_1" class="smart-input" required>
+                <label for="addressLine1">Address Line 1</label>
+            </div>
+        </div>
+        <div class="smart-input-group">
+            <div class="input-wrapper">
+                <input type="text" id="addressLine2" name="address_line_2" class="smart-input">
+                <label for="addressLine2">Address Line 2 (Optional)</label>
+            </div>
+        </div>
+        <div class="smart-input-group">
+            <div class="input-wrapper">
+                <input type="text" id="city" name="city" class="smart-input" required>
+                <label for="city">City</label>
+            </div>
+            <div class="input-wrapper">
+                <select id="state" name="state" class="smart-input" required>
+                    <option value="">Select State</option>
+                    <option value="AN">Andaman and Nicobar Islands</option>
+                    <option value="AP">Andhra Pradesh</option>
+                    <option value="AR">Arunachal Pradesh</option>
+                    <option value="AS">Assam</option>
+                    <option value="BR">Bihar</option>
+                    <option value="CH">Chandigarh</option>
+                    <option value="CT">Chhattisgarh</option>
+                    <option value="DN">Dadra and Nagar Haveli</option>
+                    <option value="DD">Daman and Diu</option>
+                    <option value="DL">Delhi</option>
+                    <option value="GA">Goa</option>
+                    <option value="GJ">Gujarat</option>
+                    <option value="HR">Haryana</option>
+                    <option value="HP">Himachal Pradesh</option>
+                    <option value="JK">Jammu and Kashmir</option>
+                    <option value="JH">Jharkhand</option>
+                    <option value="KA">Karnataka</option>
+                    <option value="KL">Kerala</option>
+                    <option value="LA">Ladakh</option>
+                    <option value="LD">Lakshadweep</option>
+                    <option value="MP">Madhya Pradesh</option>
+                    <option value="MH">Maharashtra</option>
+                    <option value="MN">Manipur</option>
+                    <option value="ML">Meghalaya</option>
+                    <option value="MZ">Mizoram</option>
+                    <option value="NL">Nagaland</option>
+                    <option value="OR">Odisha</option>
+                    <option value="PY">Puducherry</option>
+                    <option value="PB">Punjab</option>
+                    <option value="RJ">Rajasthan</option>
+                    <option value="SK">Sikkim</option>
+                    <option value="TN">Tamil Nadu</option>
+                    <option value="TG">Telangana</option>
+                    <option value="TR">Tripura</option>
+                    <option value="UP">Uttar Pradesh</option>
+                    <option value="UT">Uttarakhand</option>
+                    <option value="WB">West Bengal</option>
+                </select>
+                <label for="state">State</label>
+            </div>
+            <div class="input-wrapper">
+                <input type="text" id="pincode" name="pincode" class="smart-input" pattern="[0-9]{6}" required>
+                <label for="pincode">PIN Code</label>
+            </div>
+        </div>
+    </div>
+</div>

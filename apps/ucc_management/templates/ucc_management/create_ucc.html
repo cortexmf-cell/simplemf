@@ -1,89 +1,93 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create UCC</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 2rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .form-container {
-            background-color: #ffffff;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 600px;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
-        .form-group {
-            margin-bottom: 1rem;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: #555;
-            font-weight: 600;
-        }
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-        }
-        .form-group input:focus,
-        .form-group select:focus {
-            border-color: #007bff;
-            outline: 0;
-            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-        }
-        .form-group input[type="checkbox"] {
-            width: auto;
-            margin-right: 0.5rem;
-        }
-        .form-group-checkbox {
-            display: flex;
-            align-items: center;
-        }
-        .btn {
-            display: inline-block;
-            font-weight: 600;
-            color: #fff;
-            text-align: center;
-            vertical-align: middle;
-            cursor: pointer;
-            background-color: #007bff;
-            border: 1px solid #007bff;
-            padding: 0.75rem 1.25rem;
-            font-size: 1rem;
-            line-height: 1.5;
-            border-radius: 0.25rem;
-            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-            width: 100%;
-            margin-top: 1rem;
-        }
-        .btn:hover {
-            background-color: #0056b3;
-            border-color: #004085;
-        }
-    </style>
-</head>
-<body>
+{% extends 'base.html' %}
+
+{% block title %}Create UCC - SimpleMF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 600px;
+        margin: 2rem auto;
+    }
+    h1 {
+        color: var(--text-light);
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-light);
+        transition: all 0.3s ease;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: var(--highlight-color);
+        outline: 0;
+        background: rgba(255, 255, 255, 0.15);
+    }
+    .form-group input[type="checkbox"] {
+        width: auto;
+        margin-right: 0.5rem;
+    }
+    .form-group-checkbox {
+        display: flex;
+        align-items: center;
+    }
+    .error-message {
+        color: #ff6b6b;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+    }
+    small {
+        color: var(--text-muted);
+    }
+    .btn {
+        display: inline-block;
+        font-weight: 600;
+        color: var(--text-light);
+        text-align: center;
+        vertical-align: middle;
+        cursor: pointer;
+        background: var(--highlight-color);
+        border: 1px solid var(--highlight-color);
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+    }
+    .btn:hover {
+        background: #d93d52;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container narrow">
     <div class="form-container">
         <h1>Create New UCC</h1>
         <form method="post">
@@ -92,66 +96,18 @@
                 <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}form-group-checkbox{% endif %}">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
-                    <div id="error-{{ field.id_for_label }}" class="error-message" style="color: #dc3545; font-size: 0.875em; margin-top: 0.25rem;"></div>
+                    <div id="error-{{ field.id_for_label }}" class="error-message"></div>
                     {% if field.help_text %}
-                        <small style="color: #6c757d;">{{ field.help_text }}</small>
+                        <small>{{ field.help_text }}</small>
                     {% endif %}
                     {% for error in field.errors %}
-                        <p style="color: #dc3545; font-size: 0.875em;">{{ error }}</p>
+                        <p class="error-message">{{ error }}</p>
                     {% endfor %}
                 </div>
             {% endfor %}
             <button type="submit" class="btn">Create UCC</button>
         </form>
     </div>
+</div>
+{% endblock %}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const form = document.querySelector('form');
-            const validateUrl = "{% url 'validate_form_field' %}";
-            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-
-            form.querySelectorAll('input, select').forEach(field => {
-                field.addEventListener('input', function (event) {
-                    validateField(event.target);
-                });
-                 field.addEventListener('change', function (event) {
-                    validateField(event.target);
-                });
-            });
-
-            async function validateField(field) {
-                const fieldName = field.name;
-                const value = field.type === 'checkbox' ? field.checked : field.value;
-                const errorElement = document.getElementById(`error-${field.id}`);
-
-                try {
-                    const response = await fetch(validateUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': csrfToken,
-                        },
-                        body: JSON.stringify({
-                            field_name: fieldName,
-                            value: value,
-                        }),
-                    });
-
-                    const data = await response.json();
-
-                    if (data.is_valid) {
-                        errorElement.textContent = '';
-                        field.style.borderColor = '#ccc';
-                    } else {
-                        errorElement.textContent = data.errors.join(', ');
-                        field.style.borderColor = '#dc3545';
-                    }
-                } catch (error) {
-                    console.error('Validation error:', error);
-                }
-            }
-        });
-    </script>
-</body>
-</html>

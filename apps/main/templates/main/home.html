@@ -1,608 +1,339 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SimpleMF - Mutual Funds Reimagined</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+{% extends "base.html" %}
+
+{% block title %}SimpleMF - Mutual Funds Reimagined{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 70vh;
+        text-align: center;
+        padding: 3rem 2rem;
+    }
+
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(3rem, 8vw, 6rem);
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, #ffffff, #e94560);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .coming-soon-badge {
+        display: inline-block;
+        padding: 1.5rem 3rem;
+        background: linear-gradient(135deg, #e94560, #ff6b9d);
+        border-radius: 50px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        box-shadow: 0 15px 50px rgba(233, 69, 96, 0.4);
+        animation: pulse 2s infinite;
+        color: var(--text-light);
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 15px 50px rgba(233, 69, 96, 0.4);
+        }
+        50% {
+            transform: scale(1.05);
+            box-shadow: 0 20px 60px rgba(233, 69, 96, 0.6);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero-container {
+            min-height: 60vh;
+            padding: 2rem 1rem;
         }
 
-        :root {
-            --primary-color: #1a1a2e;
-            --secondary-color: #16213e;
-            --accent-color: #0f3460;
-            --highlight-color: #e94560;
-            --text-light: #ffffff;
-            --text-muted: #a8b2d1;
-            --card-bg: rgba(255, 255, 255, 0.05);
-            --card-hover: rgba(255, 255, 255, 0.08);
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            color: var(--text-light);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* Animated background particles */
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .particle {
-            position: absolute;
-            width: 2px;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            animation: float 15s infinite ease-in-out;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
-        }
-
-        /* Header */
-        header {
-            position: relative;
-            z-index: 10;
-            padding: 2rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            backdrop-filter: blur(10px);
-            background: rgba(26, 26, 46, 0.8);
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .nav-button {
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-light);
-        }
-
-        .nav-button:hover {
-            background: var(--highlight-color);
-            border-color: var(--highlight-color);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
-        }
-
-        /* Hamburger menu icon */
-        .menu-toggle {
-            display: none;
-            flex-direction: column;
-            justify-content: space-between;
-            width: 30px;
-            height: 21px;
-            cursor: pointer;
-            z-index: 20;
-        }
-
-        .menu-toggle span {
-            display: block;
-            height: 3px;
-            width: 100%;
-            background-color: var(--text-light);
-            border-radius: 3px;
-            transition: all 0.3s ease;
-        }
-
-        /* Mobile responsive styles */
-        @media (max-width: 768px) {
-            header {
-                padding: 1rem 5%;
-            }
-
-            .menu-toggle {
-                display: flex;
-            }
-
-            .menu-toggle.active span:nth-child(1) {
-                transform: translateY(9px) rotate(45deg);
-            }
-
-            .menu-toggle.active span:nth-child(2) {
-                opacity: 0;
-            }
-
-            .menu-toggle.active span:nth-child(3) {
-                transform: translateY(-9px) rotate(-45deg);
-            }
-
-            .nav-buttons {
-                position: fixed;
-                top: 0;
-                right: -100%;
-                height: 100vh;
-                width: 250px;
-                flex-direction: column;
-                background: var(--primary-color);
-                padding: 80px 2rem 2rem;
-                transition: right 0.3s ease;
-                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
-                gap: 1.5rem;
-            }
-
-            .nav-buttons.active {
-                right: 0;
-            }
-
-            .nav-button {
-                width: 100%;
-                text-align: center;
-            }
-        }
-
-        .logo {
-            font-size: 1.8rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #e94560, #ff6b9d);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* Main container */
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 5%;
-        }
-
-        /* Hero section */
-        .hero {
-            text-align: center;
-            padding: 6rem 0 4rem;
-            animation: fadeInUp 1s ease-out;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .hero h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2.5rem, 6vw, 5rem);
-            font-weight: 800;
-            line-height: 1.2;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, #ffffff, #e94560);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hero .subtitle {
-            font-size: clamp(1.1rem, 2vw, 1.5rem);
-            color: var(--text-muted);
-            margin-bottom: 2rem;
-            font-weight: 300;
-            letter-spacing: 0.5px;
+        .hero-title {
+            font-size: 2.5rem;
         }
 
         .coming-soon-badge {
-            display: inline-block;
-            padding: 1rem 2.5rem;
-            background: linear-gradient(135deg, #e94560, #ff6b9d);
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: 600;
+            padding: 1.25rem 2.5rem;
+            font-size: 1.25rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .coming-soon-badge {
+            padding: 1rem 2rem;
+            font-size: 1rem;
             letter-spacing: 1px;
-            text-transform: uppercase;
-            box-shadow: 0 10px 40px rgba(233, 69, 96, 0.3);
-            animation: pulse 2s infinite;
-            margin-top: 1rem;
         }
+    }
 
-        .login-button {
-            display: inline-block;
-            padding: 1rem 2.5rem;
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-decoration: none;
-            color: var(--text-light);
-            transition: all 0.3s ease;
-            margin-left: 1rem;
-        }
+    /* Card styles for bottom section */
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -15px;
+    }
 
-        .login-button:hover {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(255, 255, 255, 0.5);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
-        }
+    .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+        padding: 0 15px;
+        margin-bottom: 30px;
+    }
 
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-                box-shadow: 0 10px 40px rgba(233, 69, 96, 0.3);
-            }
-            50% {
-                transform: scale(1.05);
-                box-shadow: 0 15px 50px rgba(233, 69, 96, 0.5);
-            }
-        }
+    .card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 2rem;
+        height: 100%;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
 
-        /* Grid sections */
-        .section {
-            margin: 4rem 0;
-            animation: fadeInUp 1s ease-out;
-            animation-delay: 0.3s;
-            animation-fill-mode: both;
-        }
+    .card:hover {
+        background: var(--card-hover);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(233, 69, 96, 0.2);
+    }
 
-        .section-title {
-            font-size: clamp(1.8rem, 3vw, 2.5rem);
-            font-weight: 700;
-            margin-bottom: 2rem;
-            text-align: center;
-            color: var(--text-light);
-        }
+    .card-body {
+        padding: 0;
+    }
 
-        .section-title::after {
-            content: '';
-            display: block;
-            width: 60px;
-            height: 4px;
-            background: linear-gradient(90deg, #e94560, #ff6b9d);
-            margin: 1rem auto 0;
-            border-radius: 2px;
-        }
+    .card-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: var(--text-light);
+    }
 
-        /* Cards */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin-top: 3rem;
+    .text-muted {
+        color: var(--text-muted) !important;
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .list-unstyled {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .list-unstyled li {
+        padding: 0;
+    }
+
+    .list-unstyled a {
+        color: var(--highlight-color);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .list-unstyled a:hover {
+        color: #ff6b9d;
+        transform: translateX(5px);
+    }
+
+    .small {
+        font-size: 0.875rem;
+    }
+
+    .mt-5 {
+        margin-top: 3rem;
+    }
+
+    /* Button styles */
+    .btn {
+        display: inline-block;
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-lg {
+        padding: 1.25rem 3rem;
+        font-size: 1.2rem;
+    }
+
+    .btn-primary {
+        background: var(--highlight-color);
+        color: var(--text-light);
+    }
+
+    .btn-primary:hover {
+        background: #d93d52;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .col-md-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
         }
 
         .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 2rem;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
+            padding: 1.5rem;
         }
 
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1), rgba(255, 107, 157, 0.1));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: -1;
+        .card-title {
+            font-size: 1.5rem;
         }
+    }
+</style>
+{% endblock %}
 
-        .card:hover {
-            transform: translateY(-8px);
-            background: var(--card-hover);
-            border-color: rgba(233, 69, 96, 0.3);
-            box-shadow: 0 20px 60px rgba(233, 69, 96, 0.2);
-        }
-
-        .card:hover::before {
-            opacity: 1;
-        }
-
-        .card h3 {
-            font-size: 1.2rem;
-            margin-bottom: 0.5rem;
-            color: var(--text-light);
-            font-weight: 600;
-        }
-
-        .card a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .card a:hover {
-            color: #e94560;
-            padding-left: 8px;
-        }
-
-        .card a::after {
-            content: '→';
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .card a:hover::after {
-            opacity: 1;
-        }
-
-        /* News section */
-        .news-item {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 1.8rem;
-            margin-bottom: 1.5rem;
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
-        }
-
-        .news-item:hover {
-            transform: translateX(8px);
-            background: var(--card-hover);
-            border-left-color: #e94560;
-            box-shadow: 0 10px 40px rgba(233, 69, 96, 0.15);
-        }
-
-        .news-item h3 {
-            font-size: 1.3rem;
-            margin-bottom: 0.5rem;
-            color: var(--text-light);
-            font-weight: 600;
-        }
-
-        .news-date {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 400;
-        }
-
-        /* Footer */
-        footer {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            padding: 3rem 5% 2rem;
-            margin-top: 6rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-        }
-
-        footer p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        /* Responsive design */
-        @media (max-width: 768px) {
-            header {
-                padding: 1.5rem 4%;
-            }
-
-            .logo {
-                font-size: 1.4rem;
-            }
-
-            .hero {
-                padding: 3rem 0 2rem;
-            }
-
-            .coming-soon-badge {
-                padding: 0.8rem 2rem;
-                font-size: 0.95rem;
-            }
-
-            .login-button {
-                margin-left: 0;
-                margin-top: 1rem;
-                display: block;
-                text-align: center;
-            }
-
-            .cards-grid {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
-            .card {
-                padding: 1.5rem;
-            }
-
-            .section {
-                margin: 3rem 0;
-            }
-
-            footer {
-                margin-top: 4rem;
-                padding: 2rem 4% 1.5rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            header {
-                padding: 1rem 3%;
-            }
-
-            .hero h1 {
-                font-size: 2rem;
-            }
-
-            .hero .subtitle {
-                font-size: 1rem;
-            }
-
-            .section-title {
-                font-size: 1.5rem;
-            }
-
-            .card {
-                padding: 1.2rem;
-            }
-
-            .news-item {
-                padding: 1.2rem;
-            }
-        }
-    </style>
-</head>
-<body>
-    <!-- Animated background particles -->
-    <div class="particles" id="particles"></div>
-
-    <!-- Header -->
-    <header>
-        <div class="logo">SimpleMF</div>
-        <div class="menu-toggle">
-            <span></span>
-            <span></span>
-            <span></span>
+{% block content %}
+<div class="container">
+    <div class="hero-container">
+        <h1 class="hero-title">Mutual Funds<br>Reimagined</h1>
+        <div class="coming-soon-badge">Coming Soon</div>
+        <div class="mt-4">
+            <a href="{% url 'ucc_management:onboarding_select' %}" class="btn btn-lg btn-primary">Get Onboarded</a>
         </div>
-        <nav class="nav-buttons">
-            <a href="{% url 'member_onboarding' %}" class="nav-button">Onboard</a>
-            <a href="#" class="nav-button">Transact</a>
-            <a href="#" class="nav-button">Payments</a>
-            <a href="#" class="nav-button">Mandates</a>
-        </nav>
-    </header>
-
-    <!-- Main content -->
-    <div class="container">
-        <!-- Hero section -->
-        <section class="hero">
-            <h1>Mutual Funds<br>Reimagined</h1>
-            <p class="subtitle">Experience the future of investment management</p>
-            <div style="margin-top: 2rem;">
-                <div class="coming-soon-badge">Coming Soon</div>
-                <a href="{% url 'user_management:login' %}" class="login-button">Login</a>
-            </div>
-        </section>
-
-        <!-- Resources section -->
-        <section class="section">
-            <h2 class="section-title">Regulatory Resources</h2>
-            <div class="cards-grid">
-                {% for body in regulatory_bodies %}
-                <div class="card">
-                    <h3>{{ body.name }}</h3>
-                    <a href="{{ body.url }}" target="_blank" rel="noopener noreferrer">Visit Website</a>
-                </div>
-                {% endfor %}
-            </div>
-        </section>
-
-        <!-- News section -->
-        <section class="section">
-            <h2 class="section-title">Latest News</h2>
-            <div>
-                {% for news in news_items %}
-                <div class="news-item">
-                    <h3>{{ news.title }}</h3>
-                    <p class="news-date">{{ news.date }}</p>
-                </div>
-                {% endfor %}
-            </div>
-        </section>
     </div>
 
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2025 SimpleMF. All rights reserved. | Mutual funds are subject to market risks.</p>
-    </footer>
+    <!-- Developer Tools Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card" style="border: 2px solid var(--highlight-color);">
+                <div class="card-body">
+                    <h3 class="card-title" style="color: var(--highlight-color);">Developer Tools - Quick Access to All Routes</h3>
+                    <p class="text-muted">Use this section to quickly navigate between different parts of the application during development.</p>
 
-    <!-- Particle animation script -->
-    <script>
-        // Mobile menu toggle
-        const menuToggle = document.querySelector('.menu-toggle');
-        const navButtons = document.querySelector('.nav-buttons');
-        
-        menuToggle.addEventListener('click', () => {
-            menuToggle.classList.toggle('active');
-            navButtons.classList.toggle('active');
-        });
+                    <!-- User Authentication -->
+                    <div style="margin-bottom: 2rem;">
+                        <h5 style="color: #17a2b8; border-bottom: 2px solid #17a2b8; padding-bottom: 0.5rem; margin-bottom: 1rem;">User Authentication</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                            <a href="{% url 'user_management:register' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Register</a>
+                            <a href="{% url 'user_management:login' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Login</a>
+                            <a href="{% url 'user_management:logout' %}" class="btn" style="background: #dc3545; color: white; padding: 0.75rem;">Logout</a>
+                            <a href="{% url 'user_management:profile' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Profile</a>
+                        </div>
+                    </div>
 
-        // Close mobile menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!menuToggle.contains(e.target) && !navButtons.contains(e.target)) {
-                menuToggle.classList.remove('active');
-                navButtons.classList.remove('active');
-            }
-        });
+                    <!-- Member/Partner Onboarding -->
+                    <div style="margin-bottom: 2rem;">
+                        <h5 style="color: #28a745; border-bottom: 2px solid #28a745; padding-bottom: 0.5rem; margin-bottom: 1rem;">Member/Partner Onboarding</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                            <a href="{% url 'members_app:entry' %}" class="btn" style="background: #28a745; color: white; padding: 0.75rem;">Entry Page</a>
+                            <a href="{% url 'members_app:onboarding_stepwise' %}" class="btn" style="background: #28a745; color: white; padding: 0.75rem;">Stepwise Onboarding</a>
+                            <a href="{% url 'members_app:onboarding_fast' %}" class="btn" style="background: #28a745; color: white; padding: 0.75rem;">Fast Onboarding</a>
+                            <a href="{% url 'members_app:onboarding_complete' %}" class="btn" style="background: #28a745; color: white; padding: 0.75rem;">Complete Onboarding</a>
+                            <a href="{% url 'members_app:old_landing' %}" class="btn" style="background: #6c757d; color: white; padding: 0.75rem;">Legacy Landing</a>
+                            <a href="{% url 'members_app:member_onboarding' %}" class="btn" style="background: #6c757d; color: white; padding: 0.75rem;">Legacy Onboarding</a>
+                        </div>
+                    </div>
 
-        // Create floating particles
-        const particlesContainer = document.getElementById('particles');
-        const particleCount = 50;
+                    <!-- Investor/UCC Onboarding -->
+                    <div style="margin-bottom: 2rem;">
+                        <h5 style="color: #ffc107; border-bottom: 2px solid #ffc107; padding-bottom: 0.5rem; margin-bottom: 1rem;">Investor/UCC Onboarding</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                            <a href="{% url 'ucc_management:onboarding_select' %}" class="btn" style="background: #ffc107; color: #000; padding: 0.75rem;">Onboarding Select</a>
+                            <a href="{% url 'ucc_management:investor_onboarding' %}" class="btn" style="background: #ffc107; color: #000; padding: 0.75rem;">Investor Onboarding</a>
+                            <a href="{% url 'ucc_management:member_onboarding' %}" class="btn" style="background: #ffc107; color: #000; padding: 0.75rem;">Member Onboarding</a>
+                            <a href="{% url 'ucc_management:investor_journey_select' %}" class="btn" style="background: #ffc107; color: #000; padding: 0.75rem;">Journey Select</a>
+                            <a href="{% url 'ucc_management:smart_onboarding' %}" class="btn" style="background: #ffc107; color: #000; padding: 0.75rem;">Smart Onboarding</a>
+                            <a href="{% url 'ucc_management:ucc_start_new' %}" class="btn" style="background: #ffc107; color: #000; padding: 0.75rem;">Start New UCC</a>
+                            <a href="{% url 'ucc_management:ucc_creation_success' %}" class="btn" style="background: #28a745; color: white; padding: 0.75rem;">UCC Success</a>
+                        </div>
 
-        for (let i = 0; i < particleCount; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 15 + 's';
-            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
-            particlesContainer.appendChild(particle);
-        }
+                        <div style="margin-top: 1.5rem;">
+                            <strong style="color: var(--text-muted);">Multi-Step UCC Creation:</strong>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; margin-top: 1rem;">
+                                <a href="{% url 'ucc_management:ucc_create_step1' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Step 1</a>
+                                <a href="{% url 'ucc_management:ucc_create_step2' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Step 2</a>
+                                <a href="{% url 'ucc_management:ucc_create_step3' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Step 3</a>
+                                <a href="{% url 'ucc_management:ucc_create_step4' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Step 4</a>
+                                <a href="{% url 'ucc_management:ucc_create_step5' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Step 5</a>
+                                <a href="{% url 'ucc_management:ucc_create_step6' %}" class="btn" style="background: #17a2b8; color: white; padding: 0.75rem;">Step 6</a>
+                            </div>
+                        </div>
+                    </div>
 
-        // Add fade-in animation on scroll
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
+                    <!-- Order Management -->
+                    <div style="margin-bottom: 2rem;">
+                        <h5 style="color: #dc3545; border-bottom: 2px solid #dc3545; padding-bottom: 0.5rem; margin-bottom: 1rem;">Order Management</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                            <a href="{% url 'orders:order_place' %}" class="btn" style="background: #dc3545; color: white; padding: 0.75rem;">Place Order</a>
+                            <button class="btn" style="background: #6c757d; color: white; padding: 0.75rem; opacity: 0.6; cursor: not-allowed;" disabled title="Requires order_id">Preview Order</button>
+                            <button class="btn" style="background: #6c757d; color: white; padding: 0.75rem; opacity: 0.6; cursor: not-allowed;" disabled title="Requires order_id">Payment</button>
+                            <button class="btn" style="background: #6c757d; color: white; padding: 0.75rem; opacity: 0.6; cursor: not-allowed;" disabled title="Requires order_id">Order Status</button>
+                        </div>
+                        <small class="text-muted" style="display: block; margin-top: 0.5rem;">Note: Preview, Payment, and Status require an order ID</small>
+                    </div>
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.animation = 'fadeInUp 0.8s ease-out forwards';
-                }
-            });
-        }, observerOptions);
+                    <!-- Admin & Main -->
+                    <div>
+                        <h5 style="color: #343a40; border-bottom: 2px solid #343a40; padding-bottom: 0.5rem; margin-bottom: 1rem;">Admin & Main</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                            <a href="/admin/" class="btn" style="background: #343a40; color: white; padding: 0.75rem;">Django Admin</a>
+                            <a href="{% url 'main:home' %}" class="btn" style="background: #343a40; color: white; padding: 0.75rem;">Main Home</a>
+                            <a href="{% url 'main:onboarding' %}" class="btn" style="background: #343a40; color: white; padding: 0.75rem;">Main Onboarding</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        document.querySelectorAll('.section').forEach(section => {
-            observer.observe(section);
-        });
-    </script>
-</body>
-</html>
+    <!-- Added: Resources (regulatory links) and Latest News from main view context -->
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Resources</h3>
+                    <p class="text-muted">Helpful links from regulators and industry bodies.</p>
+                    <ul class="list-unstyled">
+                        {% for body in regulatory_bodies %}
+                        <li class="mb-2">
+                            <a href="{{ body.url }}" target="_blank" rel="noopener noreferrer">{{ body.name }}</a>
+                        </li>
+                        {% empty %}
+                        <li class="text-muted">No resources available.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Latest News</h3>
+                    <p class="text-muted">Recent updates and industry highlights.</p>
+                    <ul class="list-unstyled">
+                        {% for item in news_items %}
+                        <li class="mb-3">
+                            <strong>{{ item.title }}</strong>
+                            <div class="text-muted small">{{ item.date }}</div>
+                        </li>
+                        {% empty %}
+                        <li class="text-muted">No news items available.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1418,4 +1418,3 @@ class AOFRIA(models.Model):
 
     def __str__(self):
         return f'AOF RIA for {self.ucc.client_code}'
-

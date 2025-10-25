@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+      <h1 class="display-5">Invest Smarter. Onboard Faster. Trade Seamlessly.</h1>
+      <p class="lead">SimpleMF helps you create UCCs, onboard partners, and place orders — all in a single, streamlined flow.</p>
+
+      <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+          <a href="{% url 'ucc_management:investor_onboarding' %}" class="btn btn-primary btn-lg w-100">
+            Investor Onboarding
+          </a>
+          <small class="d-block mt-2 text-muted">Quick UCC creation & KYC-friendly flow</small>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <a href="{% url 'members_app:entry' %}" class="btn btn-success btn-lg w-100">
+            Member Onboarding
+          </a>
+          <small class="d-block mt-2 text-muted">Partner registration & B2B onboarding</small>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <a href="{% url 'orders:order_place' %}" class="btn btn-outline-dark btn-lg w-100">
+            Place Order / Payments
+          </a>
+          <small class="d-block mt-2 text-muted">Create orders and complete payments</small>
+        </div>
+      </div>
+
+      <div class="d-grid gap-3 mt-4">
+        <a href="{% url 'user_management:login' %}" class="btn btn-outline-secondary btn-lg">Login</a>
+        <a href="{% url 'user_management:register' %}" class="btn btn-outline-info btn-lg">Register</a>
+      </div>
+
+      <hr class="my-4" />
+
+      <p class="text-muted small">Already in production? Use the navigation above to pick your journey. This theme and layout are preserved across the app for consistency.</p>
+    </div>
+  </div>
+
+  <!-- Developer Tools Section -->
+  <div class="row justify-content-center mt-5">
+    <div class="col-md-10">
+      <div class="card border-info">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Developer Tools - Quick Access to All Routes</h5>
+        </div>
+        <div class="card-body">
+
+          <!-- User Authentication -->
+          <div class="mb-4">
+            <h6 class="text-primary border-bottom pb-2">User Authentication</h6>
+            <div class="row">
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'user_management:register' %}" class="btn btn-sm btn-outline-primary w-100">Register</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'user_management:login' %}" class="btn btn-sm btn-outline-primary w-100">Login</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'user_management:logout' %}" class="btn btn-sm btn-outline-danger w-100">Logout</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'user_management:profile' %}" class="btn btn-sm btn-outline-primary w-100">Profile</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Member/Partner Onboarding -->
+          <div class="mb-4">
+            <h6 class="text-success border-bottom pb-2">Member/Partner Onboarding</h6>
+            <div class="row">
+              <div class="col-md-4 mb-2">
+                <a href="{% url 'members_app:entry' %}" class="btn btn-sm btn-outline-success w-100">Entry Page</a>
+              </div>
+              <div class="col-md-4 mb-2">
+                <a href="{% url 'members_app:onboarding_stepwise' %}" class="btn btn-sm btn-outline-success w-100">Stepwise Onboarding</a>
+              </div>
+              <div class="col-md-4 mb-2">
+                <a href="{% url 'members_app:onboarding_fast' %}" class="btn btn-sm btn-outline-success w-100">Fast Onboarding</a>
+              </div>
+              <div class="col-md-4 mb-2">
+                <a href="{% url 'members_app:onboarding_complete' %}" class="btn btn-sm btn-outline-success w-100">Complete Onboarding</a>
+              </div>
+              <div class="col-md-4 mb-2">
+                <a href="{% url 'members_app:old_landing' %}" class="btn btn-sm btn-outline-secondary w-100">Legacy Landing</a>
+              </div>
+              <div class="col-md-4 mb-2">
+                <a href="{% url 'members_app:member_onboarding' %}" class="btn btn-sm btn-outline-secondary w-100">Legacy Onboarding</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Investor/UCC Onboarding -->
+          <div class="mb-4">
+            <h6 class="text-warning border-bottom pb-2">Investor/UCC Onboarding</h6>
+            <div class="row">
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'ucc_management:onboarding_select' %}" class="btn btn-sm btn-outline-warning w-100">Onboarding Select</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'ucc_management:investor_onboarding' %}" class="btn btn-sm btn-outline-warning w-100">Investor Onboarding</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'ucc_management:member_onboarding' %}" class="btn btn-sm btn-outline-warning w-100">Member Onboarding</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'ucc_management:investor_journey_select' %}" class="btn btn-sm btn-outline-warning w-100">Journey Select</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'ucc_management:smart_onboarding' %}" class="btn btn-sm btn-outline-warning w-100">Smart Onboarding</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'ucc_management:ucc_start_new' %}" class="btn btn-sm btn-outline-warning w-100">Start New UCC</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'ucc_management:ucc_creation_success' %}" class="btn btn-sm btn-outline-success w-100">UCC Success</a>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <strong class="text-muted small">Multi-Step UCC Creation:</strong>
+              <div class="row mt-2">
+                <div class="col-md-2 mb-2">
+                  <a href="{% url 'ucc_management:ucc_create_step1' %}" class="btn btn-sm btn-outline-info w-100">Step 1</a>
+                </div>
+                <div class="col-md-2 mb-2">
+                  <a href="{% url 'ucc_management:ucc_create_step2' %}" class="btn btn-sm btn-outline-info w-100">Step 2</a>
+                </div>
+                <div class="col-md-2 mb-2">
+                  <a href="{% url 'ucc_management:ucc_create_step3' %}" class="btn btn-sm btn-outline-info w-100">Step 3</a>
+                </div>
+                <div class="col-md-2 mb-2">
+                  <a href="{% url 'ucc_management:ucc_create_step4' %}" class="btn btn-sm btn-outline-info w-100">Step 4</a>
+                </div>
+                <div class="col-md-2 mb-2">
+                  <a href="{% url 'ucc_management:ucc_create_step5' %}" class="btn btn-sm btn-outline-info w-100">Step 5</a>
+                </div>
+                <div class="col-md-2 mb-2">
+                  <a href="{% url 'ucc_management:ucc_create_step6' %}" class="btn btn-sm btn-outline-info w-100">Step 6</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Management -->
+          <div class="mb-4">
+            <h6 class="text-danger border-bottom pb-2">Order Management</h6>
+            <div class="row">
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'orders:order_place' %}" class="btn btn-sm btn-outline-danger w-100">Place Order</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="#" class="btn btn-sm btn-outline-secondary w-100 disabled" title="Requires order_id">Preview Order</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="#" class="btn btn-sm btn-outline-secondary w-100 disabled" title="Requires order_id">Payment</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="#" class="btn btn-sm btn-outline-secondary w-100 disabled" title="Requires order_id">Order Status</a>
+              </div>
+            </div>
+            <small class="text-muted">Note: Preview, Payment, and Status require an order ID</small>
+          </div>
+
+          <!-- Admin & Main -->
+          <div class="mb-2">
+            <h6 class="text-dark border-bottom pb-2">Admin & Main</h6>
+            <div class="row">
+              <div class="col-md-3 mb-2">
+                <a href="/admin/" class="btn btn-sm btn-outline-dark w-100">Django Admin</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'main:home' %}" class="btn btn-sm btn-outline-dark w-100">Main Home</a>
+              </div>
+              <div class="col-md-3 mb-2">
+                <a href="{% url 'main:onboarding' %}" class="btn btn-sm btn-outline-dark w-100">Main Onboarding</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-footer text-muted small">
+          <strong>Tip:</strong> Use this section to quickly navigate between different parts of the application during development. Color-coded by module for easy identification.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
